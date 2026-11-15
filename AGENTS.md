@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Money is a single `transactions` ledger; balances are computed in SQL (`get_wallet_summary`) from validated rows only — never store or compute a balance client-side.
+- Users cannot write transactions directly (no INSERT/UPDATE grants); withdrawals go through `request_withdrawal` and validation through admin-only `admin_set_transaction_status` — keeps credits tamper-proof.
+- Admin checks use `has_role` on `user_roles`; never derive privileges from profile fields or metadata.
+- Signed-in pages live under `src/routes/_authenticated/` (client-only gate) and read data with queryOptions in `src/lib/queries.ts`.
