@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -65,7 +65,6 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 const MODULES = [
-  { label: "Sondages", icon: ClipboardList },
   { label: "Vidéos", icon: PlaySquare },
   { label: "Produits", icon: ShoppingBag },
   { label: "Tournois", icon: Trophy },
@@ -147,6 +146,21 @@ function AdminPage() {
           </ul>
         )}
       </section>
+
+      <Link
+        to="/admin/sondages"
+        className="flex items-center gap-3 rounded-2xl border border-primary/40 bg-gradient-card p-4 shadow-soft"
+      >
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background/40 text-primary-glow">
+          <ClipboardList className="size-5" />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold">Créer et gérer les sondages</span>
+          <span className="block text-[11px] text-muted-foreground">
+            Décrivez un sondage, l'assistant propose les questions et les critères de validation.
+          </span>
+        </span>
+      </Link>
 
       <section>
         <h2 className="mb-3 text-base font-semibold">Modules à venir</h2>

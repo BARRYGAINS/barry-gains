@@ -21,6 +21,7 @@ import { Route as AuthenticatedSondagesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
 import { Route as AuthenticatedTournoisRouteImport } from './routes/_authenticated/tournois'
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
+import { Route as AuthenticatedAdminSondagesRouteImport } from './routes/_authenticated/admin_.sondages'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -83,6 +84,12 @@ const AuthenticatedVideosRoute = AuthenticatedVideosRouteImport.update({
   path: '/videos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminSondagesRoute =
+  AuthenticatedAdminSondagesRouteImport.update({
+    id: '/admin_/sondages',
+    path: '/admin/sondages',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/tournois': typeof AuthenticatedTournoisRoute
   '/videos': typeof AuthenticatedVideosRoute
+  '/admin/sondages': typeof AuthenticatedAdminSondagesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -109,6 +117,7 @@ export interface FileRoutesByTo {
   '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/tournois': typeof AuthenticatedTournoisRoute
   '/videos': typeof AuthenticatedVideosRoute
+  '/admin/sondages': typeof AuthenticatedAdminSondagesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -124,6 +133,7 @@ export interface FileRoutesById {
   '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
   '/_authenticated/tournois': typeof AuthenticatedTournoisRoute
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
+  '/_authenticated/admin_/sondages': typeof AuthenticatedAdminSondagesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/tableau-de-bord'
     | '/tournois'
     | '/videos'
+    | '/admin/sondages'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/tableau-de-bord'
     | '/tournois'
     | '/videos'
+    | '/admin/sondages'
   id:
     | '__root__'
     | '/'
@@ -166,6 +178,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tableau-de-bord'
     | '/_authenticated/tournois'
     | '/_authenticated/videos'
+    | '/_authenticated/admin_/sondages'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -261,6 +274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVideosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin_/sondages': {
+      id: '/_authenticated/admin_/sondages'
+      path: '/admin/sondages'
+      fullPath: '/admin/sondages'
+      preLoaderRoute: typeof AuthenticatedAdminSondagesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -273,6 +293,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTableauDeBordRoute: typeof AuthenticatedTableauDeBordRoute
   AuthenticatedTournoisRoute: typeof AuthenticatedTournoisRoute
   AuthenticatedVideosRoute: typeof AuthenticatedVideosRoute
+  AuthenticatedAdminSondagesRoute: typeof AuthenticatedAdminSondagesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -284,6 +305,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTableauDeBordRoute: AuthenticatedTableauDeBordRoute,
   AuthenticatedTournoisRoute: AuthenticatedTournoisRoute,
   AuthenticatedVideosRoute: AuthenticatedVideosRoute,
+  AuthenticatedAdminSondagesRoute: AuthenticatedAdminSondagesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

@@ -44,6 +44,54 @@ export type Database = {
         }
         Relationships: []
       }
+      surveys: {
+        Row: {
+          audience: string
+          brief: string
+          created_at: string
+          created_by: string
+          estimated_minutes: number
+          id: string
+          max_participants: number | null
+          questions: Json
+          reward_gnf: number
+          status: Database["public"]["Enums"]["survey_status"]
+          title: string
+          updated_at: string
+          validation_criteria: Json
+        }
+        Insert: {
+          audience?: string
+          brief?: string
+          created_at?: string
+          created_by?: string
+          estimated_minutes?: number
+          id?: string
+          max_participants?: number | null
+          questions?: Json
+          reward_gnf: number
+          status?: Database["public"]["Enums"]["survey_status"]
+          title: string
+          updated_at?: string
+          validation_criteria?: Json
+        }
+        Update: {
+          audience?: string
+          brief?: string
+          created_at?: string
+          created_by?: string
+          estimated_minutes?: number
+          id?: string
+          max_participants?: number | null
+          questions?: Json
+          reward_gnf?: number
+          status?: Database["public"]["Enums"]["survey_status"]
+          title?: string
+          updated_at?: string
+          validation_criteria?: Json
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           admin_note: string | null
@@ -167,6 +215,7 @@ export type Database = {
         | "mtn_momo"
         | "autre_momo"
         | "carte_bancaire"
+      survey_status: "brouillon" | "publie" | "ferme"
       transaction_direction: "credit" | "debit"
       transaction_kind:
         | "sondage"
@@ -311,6 +360,7 @@ export const Constants = {
         "autre_momo",
         "carte_bancaire",
       ],
+      survey_status: ["brouillon", "publie", "ferme"],
       transaction_direction: ["credit", "debit"],
       transaction_kind: [
         "sondage",

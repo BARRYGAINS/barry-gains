@@ -34,3 +34,4 @@ use the editor.
 - Users cannot write transactions directly (no INSERT/UPDATE grants); withdrawals go through `request_withdrawal` and validation through admin-only `admin_set_transaction_status` — keeps credits tamper-proof.
 - Admin checks use `has_role` on `user_roles`; never derive privileges from profile fields or metadata.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate) and read data with queryOptions in `src/lib/queries.ts`.
+- AI calls go through `@lovable.dev/ai-gateway` inside `createServerFn` handlers that verify the admin with `has_role` first; model output is always passed through `normalizeDraft` (src/lib/surveys.ts) before use — keeps the browser key-free and AI output within the same limits as manual edits.
