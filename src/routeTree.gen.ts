@@ -22,6 +22,7 @@ import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authen
 import { Route as AuthenticatedTournoisRouteImport } from './routes/_authenticated/tournois'
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as AuthenticatedAdminSondagesRouteImport } from './routes/_authenticated/admin_.sondages'
+import { Route as AuthenticatedSondagesSurveyIdRouteImport } from './routes/_authenticated/sondages_.$surveyId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -90,6 +91,12 @@ const AuthenticatedAdminSondagesRoute =
     path: '/admin/sondages',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSondagesSurveyIdRoute =
+  AuthenticatedSondagesSurveyIdRouteImport.update({
+    id: '/sondages_/$surveyId',
+    path: '/sondages/$surveyId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/tournois': typeof AuthenticatedTournoisRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/admin/sondages': typeof AuthenticatedAdminSondagesRoute
+  '/sondages/$surveyId': typeof AuthenticatedSondagesSurveyIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,6 +126,7 @@ export interface FileRoutesByTo {
   '/tournois': typeof AuthenticatedTournoisRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/admin/sondages': typeof AuthenticatedAdminSondagesRoute
+  '/sondages/$surveyId': typeof AuthenticatedSondagesSurveyIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +143,7 @@ export interface FileRoutesById {
   '/_authenticated/tournois': typeof AuthenticatedTournoisRoute
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/_authenticated/admin_/sondages': typeof AuthenticatedAdminSondagesRoute
+  '/_authenticated/sondages_/$surveyId': typeof AuthenticatedSondagesSurveyIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/tournois'
     | '/videos'
     | '/admin/sondages'
+    | '/sondages/$surveyId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/tournois'
     | '/videos'
     | '/admin/sondages'
+    | '/sondages/$surveyId'
   id:
     | '__root__'
     | '/'
@@ -179,6 +191,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tournois'
     | '/_authenticated/videos'
     | '/_authenticated/admin_/sondages'
+    | '/_authenticated/sondages_/$surveyId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -281,6 +294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSondagesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/sondages_/$surveyId': {
+      id: '/_authenticated/sondages_/$surveyId'
+      path: '/sondages/$surveyId'
+      fullPath: '/sondages/$surveyId'
+      preLoaderRoute: typeof AuthenticatedSondagesSurveyIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -294,6 +314,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTournoisRoute: typeof AuthenticatedTournoisRoute
   AuthenticatedVideosRoute: typeof AuthenticatedVideosRoute
   AuthenticatedAdminSondagesRoute: typeof AuthenticatedAdminSondagesRoute
+  AuthenticatedSondagesSurveyIdRoute: typeof AuthenticatedSondagesSurveyIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -306,6 +327,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTournoisRoute: AuthenticatedTournoisRoute,
   AuthenticatedVideosRoute: AuthenticatedVideosRoute,
   AuthenticatedAdminSondagesRoute: AuthenticatedAdminSondagesRoute,
+  AuthenticatedSondagesSurveyIdRoute: AuthenticatedSondagesSurveyIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

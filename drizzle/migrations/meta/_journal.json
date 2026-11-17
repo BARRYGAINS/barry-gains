@@ -15,6 +15,13 @@
       "when": 1794832915963,
       "tag": "0001_create_surveys",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794925858638,
+      "tag": "0002_survey_responses",
+      "breakpoints": true
     }
   ]
 }

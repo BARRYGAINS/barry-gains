@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeDraft, validateSurveyForSave } from "./surveys";
+import { findAnswerProblem, normalizeDraft, placesLeft, validateSurveyForSave } from "./surveys";
 
 const q = (text: string, type = "texte_court", options: string[] = []) => ({ text, type, options, required: true });
 
@@ -38,5 +38,36 @@ describe("validateSurveyForSave", () => {
 
   it("exige au moins un critère de validation", () => {
     expect(validateSurveyForSave({ ...draft, validation_criteria: [] }, 2000)).not.toBeNull();
+  });
+});
+
+describe("réponses des membres", () => {
+  const questions = [
+    { text: "Réseau ?", type: "choix_unique" as const, options: ["Orange", "MTN"], required: true },
+    { text: "Usages ?", type: "choix_multiple" as const, options: ["Payer", "Envoyer"], required: true },
+    { text: "Satisfaction ?", type: "echelle" as const, options: [], required: true },
+    { text: "Remarque ?", type: "texte_court" as const, options: [], required: false },
+  ];
+
+  it("refuse l'envoi si une question obligatoire est sans réponse", () => {
+    expect(findAnswerProblem(questions, ["Orange", [], 4, null])).toBe("Répondez à la question 2.");
+  });
+
+  it("accepte une question facultative laissée vide", () => {
+    expect(findAnswerProblem(questions, ["MTN", ["Payer"], 5, null])).toBeNull();
+  });
+
+  it("refuse un choix qui ne fait pas partie des options", () => {
+    expect(findAnswerProblem(questions, ["Moov", ["Payer"], 3, null])).toBe("Choix invalide à la question 1.");
+  });
+
+  it("refuse une note en dehors de 1 à 5", () => {
+    expect(findAnswerProblem(questions, ["Orange", ["Payer"], 6, null])).toBe("Note invalide à la question 3.");
+  });
+
+  it("calcule les places restantes sans descendre sous zéro", () => {
+    expect(placesLeft(50, 48)).toBe(2);
+    expect(placesLeft(10, 12)).toBe(0);
+    expect(placesLeft(null, 300)).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { parseQuestions, type MemberSurvey } from "@/lib/surveys";
 
 const EMPTY_SUMMARY = {
   available: 0,
@@ -51,5 +52,27 @@ export const isAdminQuery = (userId: string) =>
       const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
       if (error) throw error;
       return Boolean(data);
+    },
+  });
+
+export const memberSurveysQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["member-surveys", userId],
+    queryFn: async (): Promise<MemberSurvey[]> => {
+      const { data, error } = await supabase.rpc("list_member_surveys");
+      if (error) throw error;
+      return (data ?? []).map((s) => ({
+        id: s.id,
+        title: s.title,
+        reward_gnf: Number(s.reward_gnf),
+        estimated_minutes: s.estimated_minutes,
+        max_participants: s.max_participants ?? null,
+        status: s.status,
+        questions: parseQuestions(s.questions),
+        created_at: s.created_at,
+        responses_count: Number(s.responses_count),
+        my_response_at: s.my_response_at ?? null,
+        my_status: s.my_status ?? null,
+      }));
     },
   });

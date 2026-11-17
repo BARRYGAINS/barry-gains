@@ -2,12 +2,14 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+import { useState } from "react";
 import { toast } from "sonner";
-import { Users, Hourglass, Banknote, ClipboardList, PlaySquare, ShoppingBag, Trophy, Check, X } from "lucide-react";
+import { Users, Hourglass, Banknote, ClipboardList, PlaySquare, ShoppingBag, Trophy, Check, X, Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdminQuery } from "@/lib/queries";
 import { KIND_LABELS, formatGNF, payoutLabel } from "@/lib/wallet";
 import { Button } from "@/components/ui/button";
+import { SurveyResponseReview } from "@/components/survey-response-review";
 
 const overviewQuery = () =>
   queryOptions({
@@ -74,6 +76,7 @@ function AdminPage() {
   const { data: overview } = useSuspenseQuery(overviewQuery());
   const { data: pending } = useSuspenseQuery(pendingQuery());
   const queryClient = useQueryClient();
+  const [openReview, setOpenReview] = useState<string | null>(null);
 
   const decide = useMutation({
     mutationFn: async (v: { id: string; status: "valide" | "rejete" }) => {
@@ -123,6 +126,20 @@ function AdminPage() {
                     {formatGNF(t.amount)}
                   </p>
                 </div>
+                {t.kind === "sondage" && t.reference_id && (
+                  <div className="mt-3 space-y-2">
+                    {t.description && <p className="text-xs font-medium">{t.description}</p>}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 px-2 text-xs"
+                      onClick={() => setOpenReview(openReview === t.id ? null : t.id)}
+                    >
+                      <Eye /> {openReview === t.id ? "Masquer les réponses" : "Voir les réponses"}
+                    </Button>
+                    {openReview === t.id && <SurveyResponseReview responseId={t.reference_id} />}
+                  </div>
+                )}
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <Button
                     size="sm"

@@ -44,6 +44,48 @@ export type Database = {
         }
         Relationships: []
       }
+      survey_responses: {
+        Row: {
+          answers: Json
+          created_at: string
+          id: string
+          survey_id: string
+          transaction_id: string | null
+          user_id: string
+        }
+        Insert: {
+          answers: Json
+          created_at?: string
+          id?: string
+          survey_id: string
+          transaction_id?: string | null
+          user_id: string
+        }
+        Update: {
+          answers?: Json
+          created_at?: string
+          id?: string
+          survey_id?: string
+          transaction_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_responses_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "surveys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_responses_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       surveys: {
         Row: {
           audience: string
@@ -199,12 +241,32 @@ export type Database = {
         }
         Returns: boolean
       }
+      list_member_surveys: {
+        Args: never
+        Returns: {
+          created_at: string
+          estimated_minutes: number
+          id: string
+          max_participants: number
+          my_response_at: string
+          my_status: Database["public"]["Enums"]["transaction_status"]
+          questions: Json
+          responses_count: number
+          reward_gnf: number
+          status: Database["public"]["Enums"]["survey_status"]
+          title: string
+        }[]
+      }
       request_withdrawal: {
         Args: {
           _account: string
           _amount: number
           _method: Database["public"]["Enums"]["payout_method"]
         }
+        Returns: string
+      }
+      submit_survey_response: {
+        Args: { _answers: Json; _survey_id: string }
         Returns: string
       }
     }
