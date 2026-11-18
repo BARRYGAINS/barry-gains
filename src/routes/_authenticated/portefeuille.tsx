@@ -281,6 +281,7 @@ function DepositDrawer({
     mutationFn: async (input: { amount: number; phone: string }) => {
       const res = await startMobileMoneyDeposit({ data: { ...input, method } });
       if (!res.ok) throw new Error(res.error);
+      if (res.redirectUrl) window.location.href = res.redirectUrl;
       return input.amount;
     },
     onSuccess: (value) => {

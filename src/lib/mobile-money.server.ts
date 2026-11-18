@@ -14,9 +14,9 @@ export type CollectionRequest = {
 export type CollectionStart = {
   providerReference: string;
   /** Secret token the operator echoes back in its notification (Orange). */
-  providerToken?: string;
+  providerToken?: string | undefined;
   /** Page where the member finishes the payment (Orange). */
-  redirectUrl?: string;
+  redirectUrl?: string | undefined;
 };
 
 export type PendingDeposit = { id: string; amount: number; provider_reference: string | null };

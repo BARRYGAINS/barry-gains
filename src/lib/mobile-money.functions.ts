@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { DEPOSIT_METHODS, normalizePhone, validateDeposit, type DepositMethod } from "@/lib/wallet";
 
 type DepositInput = { amount: number; method: DepositMethod; phone: string };
-type DepositResult = { ok: true; transactionId: string } | { ok: false; error: string };
+type DepositResult = { ok: true; transactionId: string; redirectUrl: string | null } | { ok: false; error: string };
 
 export const startMobileMoneyDeposit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -36,16 +36,19 @@ export const startMobileMoneyDeposit = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     try {
-      const { providerReference } = await provider.requestPayment({
+      const { getRequestUrl } = await import("@tanstack/react-start/server");
+      const origin = getRequestUrl().origin;
+      const started = await provider.requestPayment({
         reference: transactionId,
         amount: data.amount,
         phone: data.phone,
+        origin,
       });
       await supabaseAdmin
         .from("transactions")
-        .update({ provider_reference: providerReference })
+        .update({ provider_reference: started.providerReference, provider_token: started.providerToken ?? null })
         .eq("id", transactionId);
-      return { ok: true, transactionId };
+      return { ok: true, transactionId, redirectUrl: started.redirectUrl ?? null };
     } catch (e) {
       console.error("[mobile-money] payment request failed", e);
       await supabaseAdmin
