@@ -126,6 +126,12 @@ function AdminPage() {
                     {formatGNF(t.amount)}
                   </p>
                 </div>
+                {t.kind === "depot" && (
+                  <p className="mt-3 rounded-xl bg-warning/10 p-2.5 text-[11px] text-warning">
+                    Recharge en attente de confirmation de l'opérateur. Ne validez que si l'argent est bien arrivé sur
+                    votre compte marchand.
+                  </p>
+                )}
                 {t.kind === "sondage" && t.reference_id && (
                   <div className="mt-3 space-y-2">
                     {t.description && <p className="text-xs font-medium">{t.description}</p>}

@@ -8,6 +8,8 @@ const EMPTY_SUMMARY = {
   total_earned: 0,
   total_withdrawn: 0,
   pending_withdrawals: 0,
+  total_deposited: 0,
+  pending_deposits: 0,
 };
 
 export const walletSummaryQuery = () =>

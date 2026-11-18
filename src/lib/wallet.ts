@@ -13,6 +13,31 @@ export function formatGNF(amount: number): string {
   return `${n.replace(/\u202f|\u00a0/g, " ")} GNF`;
 }
 
+/** Limites d'une recharge Mobile Money, identiques à `start_deposit` côté base de données. */
+export const MIN_DEPOSIT_GNF = 1_000;
+export const MAX_DEPOSIT_GNF = 5_000_000;
+
+export type DepositMethod = Extract<PayoutMethod, "orange_money" | "mtn_momo">;
+
+export const DEPOSIT_METHODS: { value: DepositMethod; label: string; hint: string }[] = [
+  { value: "orange_money", label: "Orange Money", hint: "Numéro Orange Money" },
+  { value: "mtn_momo", label: "MTN Mobile Money", hint: "Numéro MTN MoMo" },
+];
+
+export function normalizePhone(raw: string): string {
+  return raw.replace(/[\s.-]/g, "");
+}
+
+export function validateDeposit(amount: number, phone: string): string | null {
+  if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount <= 0) {
+    return "Saisissez un montant valide en GNF.";
+  }
+  if (amount < MIN_DEPOSIT_GNF) return `Le montant minimum de recharge est de ${formatGNF(MIN_DEPOSIT_GNF)}.`;
+  if (amount > MAX_DEPOSIT_GNF) return `Le montant maximum de recharge est de ${formatGNF(MAX_DEPOSIT_GNF)}.`;
+  if (!/^\+?[0-9]{8,15}$/.test(normalizePhone(phone))) return "Numéro Mobile Money invalide.";
+  return null;
+}
+
 export function validateWithdrawal(amount: number, available: number): string | null {
   if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount <= 0) {
     return "Saisissez un montant valide en GNF.";
@@ -41,6 +66,7 @@ export const KIND_LABELS: Record<TransactionKind, string> = {
   achat: "Achat boutique",
   retrait: "Retrait",
   ajustement: "Ajustement",
+  depot: "Recharge",
 };
 
 export const STATUS_LABELS: Record<TransactionStatus, string> = {

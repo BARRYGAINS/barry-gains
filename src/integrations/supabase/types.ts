@@ -145,6 +145,8 @@ export type Database = {
           kind: Database["public"]["Enums"]["transaction_kind"]
           payout_account: string | null
           payout_method: Database["public"]["Enums"]["payout_method"] | null
+          provider_reference: string | null
+          provider_token: string | null
           reference_id: string | null
           status: Database["public"]["Enums"]["transaction_status"]
           user_id: string
@@ -161,6 +163,8 @@ export type Database = {
           kind: Database["public"]["Enums"]["transaction_kind"]
           payout_account?: string | null
           payout_method?: Database["public"]["Enums"]["payout_method"] | null
+          provider_reference?: string | null
+          provider_token?: string | null
           reference_id?: string | null
           status?: Database["public"]["Enums"]["transaction_status"]
           user_id: string
@@ -177,6 +181,8 @@ export type Database = {
           kind?: Database["public"]["Enums"]["transaction_kind"]
           payout_account?: string | null
           payout_method?: Database["public"]["Enums"]["payout_method"] | null
+          provider_reference?: string | null
+          provider_token?: string | null
           reference_id?: string | null
           status?: Database["public"]["Enums"]["transaction_status"]
           user_id?: string
@@ -228,8 +234,10 @@ export type Database = {
         Args: never
         Returns: {
           available: number
+          pending_deposits: number
           pending_gains: number
           pending_withdrawals: number
+          total_deposited: number
           total_earned: number
           total_withdrawn: number
         }[]
@@ -265,6 +273,14 @@ export type Database = {
         }
         Returns: string
       }
+      start_deposit: {
+        Args: {
+          _account: string
+          _amount: number
+          _method: Database["public"]["Enums"]["payout_method"]
+        }
+        Returns: string
+      }
       submit_survey_response: {
         Args: { _answers: Json; _survey_id: string }
         Returns: string
@@ -287,6 +303,7 @@ export type Database = {
         | "achat"
         | "retrait"
         | "ajustement"
+        | "depot"
       transaction_status: "en_attente" | "valide" | "rejete"
     }
     CompositeTypes: {
@@ -432,6 +449,7 @@ export const Constants = {
         "achat",
         "retrait",
         "ajustement",
+        "depot",
       ],
       transaction_status: ["en_attente", "valide", "rejete"],
     },
