@@ -59,3 +59,34 @@ export const startMobileMoneyDeposit = createServerFn({ method: "POST" })
       return { ok: false, error: `${label} n'a pas pu lancer le paiement. Aucun montant n'a été prélevé. Réessayez.` };
     }
   });
+
+type RefreshResult = { confirmed: number; failed: number; pending: number };
+
+/** Re-checks the signed-in member's pending top-ups with the operator; only the operator's answer credits the wallet. */
+export const refreshMyDeposits = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<RefreshResult> => {
+    const result: RefreshResult = { confirmed: 0, failed: 0, pending: 0 };
+    const { data: rows, error } = await context.supabase
+      .from("transactions")
+      .select("id")
+      .eq("user_id", context.userId)
+      .eq("kind", "depot")
+      .eq("status", "en_attente")
+      .limit(5);
+    if (error || !rows?.length) return result;
+
+    const { syncPendingDeposit } = await import("@/lib/mobile-money.server");
+    for (const row of rows) {
+      try {
+        const outcome = await syncPendingDeposit({ id: row.id });
+        if (outcome === "success") result.confirmed++;
+        else if (outcome === "failed") result.failed++;
+        else result.pending++;
+      } catch (e) {
+        console.error("[mobile-money] status check failed", row.id, e);
+        result.pending++;
+      }
+    }
+    return result;
+  });

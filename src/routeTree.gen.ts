@@ -23,6 +23,8 @@ import { Route as AuthenticatedTournoisRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as AuthenticatedAdminSondagesRouteImport } from './routes/_authenticated/admin_.sondages'
 import { Route as AuthenticatedSondagesSurveyIdRouteImport } from './routes/_authenticated/sondages_.$surveyId'
+import { Route as ApiPublicMobileMoneyMtnRouteImport } from './routes/api/public/mobile-money/mtn'
+import { Route as ApiPublicMobileMoneyOrangeRouteImport } from './routes/api/public/mobile-money/orange'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -97,6 +99,17 @@ const AuthenticatedSondagesSurveyIdRoute =
     path: '/sondages/$surveyId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicMobileMoneyMtnRoute = ApiPublicMobileMoneyMtnRouteImport.update({
+  id: '/api/public/mobile-money/mtn',
+  path: '/api/public/mobile-money/mtn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMobileMoneyOrangeRoute =
+  ApiPublicMobileMoneyOrangeRouteImport.update({
+    id: '/api/public/mobile-money/orange',
+    path: '/api/public/mobile-money/orange',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -112,6 +125,8 @@ export interface FileRoutesByFullPath {
   '/videos': typeof AuthenticatedVideosRoute
   '/admin/sondages': typeof AuthenticatedAdminSondagesRoute
   '/sondages/$surveyId': typeof AuthenticatedSondagesSurveyIdRoute
+  '/api/public/mobile-money/mtn': typeof ApiPublicMobileMoneyMtnRoute
+  '/api/public/mobile-money/orange': typeof ApiPublicMobileMoneyOrangeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -127,6 +142,8 @@ export interface FileRoutesByTo {
   '/videos': typeof AuthenticatedVideosRoute
   '/admin/sondages': typeof AuthenticatedAdminSondagesRoute
   '/sondages/$surveyId': typeof AuthenticatedSondagesSurveyIdRoute
+  '/api/public/mobile-money/mtn': typeof ApiPublicMobileMoneyMtnRoute
+  '/api/public/mobile-money/orange': typeof ApiPublicMobileMoneyOrangeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -144,6 +161,8 @@ export interface FileRoutesById {
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/_authenticated/admin_/sondages': typeof AuthenticatedAdminSondagesRoute
   '/_authenticated/sondages_/$surveyId': typeof AuthenticatedSondagesSurveyIdRoute
+  '/api/public/mobile-money/mtn': typeof ApiPublicMobileMoneyMtnRoute
+  '/api/public/mobile-money/orange': typeof ApiPublicMobileMoneyOrangeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -161,6 +180,8 @@ export interface FileRouteTypes {
     | '/videos'
     | '/admin/sondages'
     | '/sondages/$surveyId'
+    | '/api/public/mobile-money/mtn'
+    | '/api/public/mobile-money/orange'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -176,6 +197,8 @@ export interface FileRouteTypes {
     | '/videos'
     | '/admin/sondages'
     | '/sondages/$surveyId'
+    | '/api/public/mobile-money/mtn'
+    | '/api/public/mobile-money/orange'
   id:
     | '__root__'
     | '/'
@@ -192,6 +215,8 @@ export interface FileRouteTypes {
     | '/_authenticated/videos'
     | '/_authenticated/admin_/sondages'
     | '/_authenticated/sondages_/$surveyId'
+    | '/api/public/mobile-money/mtn'
+    | '/api/public/mobile-money/orange'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -199,6 +224,8 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicMobileMoneyMtnRoute: typeof ApiPublicMobileMoneyMtnRoute
+  ApiPublicMobileMoneyOrangeRoute: typeof ApiPublicMobileMoneyOrangeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -301,6 +328,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSondagesSurveyIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/mobile-money/mtn': {
+      id: '/api/public/mobile-money/mtn'
+      path: '/api/public/mobile-money/mtn'
+      fullPath: '/api/public/mobile-money/mtn'
+      preLoaderRoute: typeof ApiPublicMobileMoneyMtnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile-money/orange': {
+      id: '/api/public/mobile-money/orange'
+      path: '/api/public/mobile-money/orange'
+      fullPath: '/api/public/mobile-money/orange'
+      preLoaderRoute: typeof ApiPublicMobileMoneyOrangeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -338,6 +379,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicMobileMoneyMtnRoute: ApiPublicMobileMoneyMtnRoute,
+  ApiPublicMobileMoneyOrangeRoute: ApiPublicMobileMoneyOrangeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

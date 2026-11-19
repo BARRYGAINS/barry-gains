@@ -37,6 +37,16 @@ export function toMsisdn(phone: string): string {
 
 /* ---------------------------------- MTN ---------------------------------- */
 
+export type MtnStatus = { status?: string; amount?: string | number };
+
+/** Only a SUCCESSFUL payment for exactly the requested amount credits the wallet. */
+export function mtnOutcome(json: MtnStatus, expectedAmount: number): DepositOutcome {
+  const status = String(json.status ?? "").toUpperCase();
+  if (status === "SUCCESSFUL") return Number(json.amount) === expectedAmount ? "success" : "failed";
+  if (status === "FAILED" || status === "REJECTED" || status === "TIMEOUT") return "failed";
+  return "pending";
+}
+
 function mtnConfig() {
   const subscriptionKey = env("MTN_MOMO_SUBSCRIPTION_KEY");
   const apiUser = env("MTN_MOMO_API_USER");
@@ -98,18 +108,21 @@ function mtnProvider(c: NonNullable<ReturnType<typeof mtnConfig>>): MobileMoneyP
       });
       if (res.status === 404) return "failed";
       if (!res.ok) throw new Error(`MTN status ${res.status}: ${await res.text()}`);
-      const json = (await res.json()) as { status?: string; amount?: string };
-      if (json.status === "SUCCESSFUL") {
-        // Never credit more (or less) than what MTN actually collected.
-        return Number(json.amount) === tx.amount ? "success" : "failed";
-      }
-      if (json.status === "FAILED" || json.status === "REJECTED" || json.status === "TIMEOUT") return "failed";
-      return "pending";
+      return mtnOutcome((await res.json()) as MtnStatus, tx.amount);
     },
   };
 }
 
 /* --------------------------------- Orange -------------------------------- */
+
+export type OrangeStatus = { status?: string };
+
+export function orangeOutcome(json: OrangeStatus): DepositOutcome {
+  const status = String(json.status ?? "").toUpperCase();
+  if (status === "SUCCESS") return "success";
+  if (status === "FAILED" || status === "EXPIRED") return "failed";
+  return "pending";
+}
 
 function orangeConfig() {
   const clientId = env("ORANGE_MONEY_CLIENT_ID");
@@ -183,10 +196,7 @@ function orangeProvider(c: NonNullable<ReturnType<typeof orangeConfig>>): Mobile
         body: JSON.stringify({ order_id: orangeOrderId(tx.id), amount: tx.amount, pay_token: tx.provider_reference }),
       });
       if (!res.ok) throw new Error(`Orange status ${res.status}: ${await res.text()}`);
-      const json = (await res.json()) as { status?: string };
-      if (json.status === "SUCCESS") return "success";
-      if (json.status === "FAILED" || json.status === "EXPIRED") return "failed";
-      return "pending";
+      return orangeOutcome((await res.json()) as OrangeStatus);
     },
   };
 }
@@ -207,6 +217,9 @@ export function getMobileMoneyProvider(method: DepositMethod): MobileMoneyProvid
  * Asks the operator for the real status of a pending deposit and records it.
  * Only the operator's own API answer can confirm a deposit — callbacks merely trigger this check.
  */
+export type SyncableDeposit = PendingDeposit & { payout_method: string | null };
+const DEPOSIT_COLUMNS = "id, amount, provider_reference, payout_method";
+
 export async function syncDeposit(tx: PendingDeposit & { payout_method: string | null }): Promise<DepositOutcome> {
   const method = tx.payout_method === "mtn_momo" ? "mtn_momo" : tx.payout_method === "orange_money" ? "orange_money" : null;
   const provider = method ? getMobileMoneyProvider(method) : null;
@@ -226,4 +239,18 @@ export async function syncDeposit(tx: PendingDeposit & { payout_method: string |
     .eq("kind", "depot")
     .eq("status", "en_attente");
   return outcome;
+}
+
+/** Looks up a still-pending deposit (by our id or by Orange's notification token) and re-checks it with the operator. */
+export async function syncPendingDeposit(match: { id: string } | { orangeNotifToken: string }): Promise<DepositOutcome | null> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  let query = supabaseAdmin
+    .from("transactions")
+    .select(DEPOSIT_COLUMNS)
+    .eq("kind", "depot")
+    .eq("status", "en_attente");
+  query = "id" in match ? query.eq("id", match.id) : query.eq("provider_token", match.orangeNotifToken);
+  const { data } = await query.maybeSingle();
+  if (!data) return null;
+  return syncDeposit({ ...data, amount: Number(data.amount) });
 }

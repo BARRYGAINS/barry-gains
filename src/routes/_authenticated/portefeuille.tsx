@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { ArrowDownLeft, ArrowUpRight, Info, Smartphone } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Info, RefreshCw, Smartphone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { transactionsQuery, walletSummaryQuery, profileQuery } from "@/lib/queries";
 import {
@@ -17,7 +17,7 @@ import {
   type DepositMethod,
   type PayoutMethod,
 } from "@/lib/wallet";
-import { startMobileMoneyDeposit } from "@/lib/mobile-money.functions";
+import { refreshMyDeposits, startMobileMoneyDeposit } from "@/lib/mobile-money.functions";
 import { TransactionList } from "@/components/transaction-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,6 +55,7 @@ function WalletPage() {
   const [filter, setFilter] = useState<Filter>("tout");
   const [open, setOpen] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
+  const { checking, check } = useDepositConfirmation(summary.pending_deposits > 0);
 
   const filtered = items.filter((t) =>
     filter === "tout"
@@ -95,6 +96,17 @@ function WalletPage() {
         <Stat label="Total rechargé" value={summary.total_deposited} />
       </div>
 
+      {summary.pending_deposits > 0 && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Recharge en attente de confirmation par l'opérateur. Votre solde se met à jour automatiquement.
+          </p>
+          <Button variant="glass" size="sm" onClick={check} disabled={checking} className="shrink-0">
+            <RefreshCw className={cn(checking && "animate-spin")} /> Vérifier
+          </Button>
+        </div>
+      )}
+
       <div className="flex gap-2.5 rounded-2xl border border-border bg-surface p-4 text-xs leading-relaxed text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0 text-primary-glow" />
         <p>
@@ -123,6 +135,52 @@ function WalletPage() {
       <WithdrawDrawer open={open} onOpenChange={setOpen} available={summary.available} userId={user.id} />
     </div>
   );
+}
+
+const CHECK_EVERY_MS = 15_000;
+const MAX_AUTO_CHECKS = 20;
+
+/** While a top-up is pending, asks the operator (through our server) whether the member has paid. */
+function useDepositConfirmation(hasPending: boolean) {
+  const queryClient = useQueryClient();
+  const [checking, setChecking] = useState(false);
+  const busy = useRef(false);
+
+  const check = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setChecking(true);
+    try {
+      const r = await refreshMyDeposits();
+      if (r.confirmed > 0) toast.success("Recharge confirmée : votre solde a été crédité.");
+      if (r.failed > 0) toast.error("Une recharge n'a pas abouti chez l'opérateur. Aucun montant n'a été crédité.");
+      if (r.confirmed > 0 || r.failed > 0) {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["wallet-summary"] }),
+          queryClient.invalidateQueries({ queryKey: ["transactions"] }),
+        ]);
+      }
+    } catch {
+      // Silent: the next check (or the operator's notification) will catch up.
+    } finally {
+      busy.current = false;
+      setChecking(false);
+    }
+  }, [queryClient]);
+
+  useEffect(() => {
+    if (!hasPending) return;
+    let count = 0;
+    void check();
+    const timer = setInterval(() => {
+      count += 1;
+      if (count >= MAX_AUTO_CHECKS) clearInterval(timer);
+      void check();
+    }, CHECK_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [hasPending, check]);
+
+  return { checking, check };
 }
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "success" | "warning" }) {
