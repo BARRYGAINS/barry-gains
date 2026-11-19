@@ -36,6 +36,13 @@
       "when": 1794989616848,
       "tag": "0004_deposit_provider_token",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795074676667,
+      "tag": "0005_manual_mobile_money_deposits",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      payment_numbers: {
+        Row: {
+          holder_name: string
+          method: Database["public"]["Enums"]["payout_method"]
+          phone: string
+          updated_at: string
+        }
+        Insert: {
+          holder_name: string
+          method: Database["public"]["Enums"]["payout_method"]
+          phone: string
+          updated_at?: string
+        }
+        Update: {
+          holder_name?: string
+          method?: Database["public"]["Enums"]["payout_method"]
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           city: string | null
@@ -229,6 +250,15 @@ export type Database = {
           _status: Database["public"]["Enums"]["transaction_status"]
         }
         Returns: undefined
+      }
+      declare_manual_deposit: {
+        Args: {
+          _amount: number
+          _method: Database["public"]["Enums"]["payout_method"]
+          _reference: string
+          _sender: string
+        }
+        Returns: string
       }
       get_wallet_summary: {
         Args: never
