@@ -133,7 +133,7 @@ function TournamentPage() {
           <TabsTrigger value="equipes" className="rounded-lg text-xs">Équipes ({accepted.length})</TabsTrigger>
         </TabsList>
         <TabsContent value="classement" className="mt-3">
-          <StandingsTable rows={standings} highlight={myTeam?.id} />
+          <StandingsTable rows={standings} highlight={myTeam?.id ?? null} />
         </TabsContent>
         <TabsContent value="matchs" className="mt-3 space-y-2.5">
           {matches.length === 0 ? (
