@@ -43,6 +43,13 @@
       "when": 1795074676667,
       "tag": "0005_manual_mobile_money_deposits",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795160722150,
+      "tag": "0006_football_tournaments",
+      "breakpoints": true
     }
   ]
 }

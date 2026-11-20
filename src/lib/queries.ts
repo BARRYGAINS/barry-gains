@@ -78,3 +78,74 @@ export const memberSurveysQuery = (userId: string) =>
       }));
     },
   });
+
+export const memberTournamentsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["member-tournaments", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_member_tournaments");
+      if (error) throw error;
+      return (data ?? []).map((t) => ({
+        ...t,
+        prize_first: Number(t.prize_first),
+        prize_second: Number(t.prize_second),
+        prize_third: Number(t.prize_third),
+        teams_taken: Number(t.teams_taken),
+      }));
+    },
+  });
+
+/** Équipes d'un tournoi : un membre voit les équipes acceptées et la sienne, un admin voit tout. */
+export const tournamentTeamsQuery = (tournamentId: string) =>
+  queryOptions({
+    queryKey: ["tournament-teams", tournamentId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tournament_teams")
+        .select("*")
+        .eq("tournament_id", tournamentId)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const tournamentMatchesQuery = (tournamentId: string) =>
+  queryOptions({
+    queryKey: ["tournament-matches", tournamentId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tournament_matches")
+        .select("*")
+        .eq("tournament_id", tournamentId)
+        .order("scheduled_at", { ascending: true, nullsFirst: false })
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const adminTournamentsQuery = () =>
+  queryOptions({
+    queryKey: ["admin", "tournaments"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tournaments")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const captainProfilesQuery = (ids: string[]) =>
+  queryOptions({
+    queryKey: ["admin", "captains", [...ids].sort().join(",")],
+    queryFn: async () => {
+      if (ids.length === 0) return {} as Record<string, { full_name: string; phone: string | null }>;
+      const { data, error } = await supabase.from("profiles").select("id, full_name, phone").in("id", ids);
+      if (error) throw error;
+      return Object.fromEntries((data ?? []).map((p) => [p.id, { full_name: p.full_name, phone: p.phone }]));
+    },
+  });

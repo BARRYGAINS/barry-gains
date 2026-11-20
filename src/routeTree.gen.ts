@@ -23,6 +23,7 @@ import { Route as AuthenticatedTournoisRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as AuthenticatedAdminSondagesRouteImport } from './routes/_authenticated/admin_.sondages'
 import { Route as AuthenticatedSondagesSurveyIdRouteImport } from './routes/_authenticated/sondages_.$surveyId'
+import { Route as AuthenticatedTournoisTournamentIdRouteImport } from './routes/_authenticated/tournois_.$tournamentId'
 import { Route as ApiPublicMobileMoneyMtnRouteImport } from './routes/api/public/mobile-money/mtn'
 import { Route as ApiPublicMobileMoneyOrangeRouteImport } from './routes/api/public/mobile-money/orange'
 
@@ -99,6 +100,12 @@ const AuthenticatedSondagesSurveyIdRoute =
     path: '/sondages/$surveyId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTournoisTournamentIdRoute =
+  AuthenticatedTournoisTournamentIdRouteImport.update({
+    id: '/tournois_/$tournamentId',
+    path: '/tournois/$tournamentId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicMobileMoneyMtnRoute = ApiPublicMobileMoneyMtnRouteImport.update({
   id: '/api/public/mobile-money/mtn',
   path: '/api/public/mobile-money/mtn',
@@ -125,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/videos': typeof AuthenticatedVideosRoute
   '/admin/sondages': typeof AuthenticatedAdminSondagesRoute
   '/sondages/$surveyId': typeof AuthenticatedSondagesSurveyIdRoute
+  '/tournois/$tournamentId': typeof AuthenticatedTournoisTournamentIdRoute
   '/api/public/mobile-money/mtn': typeof ApiPublicMobileMoneyMtnRoute
   '/api/public/mobile-money/orange': typeof ApiPublicMobileMoneyOrangeRoute
 }
@@ -142,6 +150,7 @@ export interface FileRoutesByTo {
   '/videos': typeof AuthenticatedVideosRoute
   '/admin/sondages': typeof AuthenticatedAdminSondagesRoute
   '/sondages/$surveyId': typeof AuthenticatedSondagesSurveyIdRoute
+  '/tournois/$tournamentId': typeof AuthenticatedTournoisTournamentIdRoute
   '/api/public/mobile-money/mtn': typeof ApiPublicMobileMoneyMtnRoute
   '/api/public/mobile-money/orange': typeof ApiPublicMobileMoneyOrangeRoute
 }
@@ -161,6 +170,7 @@ export interface FileRoutesById {
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/_authenticated/admin_/sondages': typeof AuthenticatedAdminSondagesRoute
   '/_authenticated/sondages_/$surveyId': typeof AuthenticatedSondagesSurveyIdRoute
+  '/_authenticated/tournois_/$tournamentId': typeof AuthenticatedTournoisTournamentIdRoute
   '/api/public/mobile-money/mtn': typeof ApiPublicMobileMoneyMtnRoute
   '/api/public/mobile-money/orange': typeof ApiPublicMobileMoneyOrangeRoute
 }
@@ -180,6 +190,7 @@ export interface FileRouteTypes {
     | '/videos'
     | '/admin/sondages'
     | '/sondages/$surveyId'
+    | '/tournois/$tournamentId'
     | '/api/public/mobile-money/mtn'
     | '/api/public/mobile-money/orange'
   fileRoutesByTo: FileRoutesByTo
@@ -197,6 +208,7 @@ export interface FileRouteTypes {
     | '/videos'
     | '/admin/sondages'
     | '/sondages/$surveyId'
+    | '/tournois/$tournamentId'
     | '/api/public/mobile-money/mtn'
     | '/api/public/mobile-money/orange'
   id:
@@ -215,6 +227,7 @@ export interface FileRouteTypes {
     | '/_authenticated/videos'
     | '/_authenticated/admin_/sondages'
     | '/_authenticated/sondages_/$surveyId'
+    | '/_authenticated/tournois_/$tournamentId'
     | '/api/public/mobile-money/mtn'
     | '/api/public/mobile-money/orange'
   fileRoutesById: FileRoutesById
@@ -328,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSondagesSurveyIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tournois_/$tournamentId': {
+      id: '/_authenticated/tournois_/$tournamentId'
+      path: '/tournois/$tournamentId'
+      fullPath: '/tournois/$tournamentId'
+      preLoaderRoute: typeof AuthenticatedTournoisTournamentIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/mobile-money/mtn': {
       id: '/api/public/mobile-money/mtn'
       path: '/api/public/mobile-money/mtn'
@@ -356,6 +376,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVideosRoute: typeof AuthenticatedVideosRoute
   AuthenticatedAdminSondagesRoute: typeof AuthenticatedAdminSondagesRoute
   AuthenticatedSondagesSurveyIdRoute: typeof AuthenticatedSondagesSurveyIdRoute
+  AuthenticatedTournoisTournamentIdRoute: typeof AuthenticatedTournoisTournamentIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -369,6 +390,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVideosRoute: AuthenticatedVideosRoute,
   AuthenticatedAdminSondagesRoute: AuthenticatedAdminSondagesRoute,
   AuthenticatedSondagesSurveyIdRoute: AuthenticatedSondagesSurveyIdRoute,
+  AuthenticatedTournoisTournamentIdRoute:
+    AuthenticatedTournoisTournamentIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
