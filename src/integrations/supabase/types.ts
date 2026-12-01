@@ -14,6 +14,75 @@ export type Database = {
   }
   public: {
     Tables: {
+      football_games: {
+        Row: {
+          away_input: Json
+          away_ready: boolean
+          away_user_id: string
+          created_at: string
+          finished_at: string | null
+          home_input: Json
+          home_ready: boolean
+          home_user_id: string
+          last_tick_at: string | null
+          match_id: string
+          started_at: string | null
+          state: Json
+          status: Database["public"]["Enums"]["football_game_status"]
+          tournament_id: string
+          version: number
+        }
+        Insert: {
+          away_input?: Json
+          away_ready?: boolean
+          away_user_id: string
+          created_at?: string
+          finished_at?: string | null
+          home_input?: Json
+          home_ready?: boolean
+          home_user_id: string
+          last_tick_at?: string | null
+          match_id: string
+          started_at?: string | null
+          state?: Json
+          status?: Database["public"]["Enums"]["football_game_status"]
+          tournament_id: string
+          version?: number
+        }
+        Update: {
+          away_input?: Json
+          away_ready?: boolean
+          away_user_id?: string
+          created_at?: string
+          finished_at?: string | null
+          home_input?: Json
+          home_ready?: boolean
+          home_user_id?: string
+          last_tick_at?: string | null
+          match_id?: string
+          started_at?: string | null
+          state?: Json
+          status?: Database["public"]["Enums"]["football_game_status"]
+          tournament_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "football_games_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: true
+            referencedRelation: "tournament_matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "football_games_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_numbers: {
         Row: {
           holder_name: string
@@ -155,14 +224,81 @@ export type Database = {
         }
         Relationships: []
       }
+      tournament_absence_reports: {
+        Row: {
+          created_at: string
+          id: string
+          match_id: string
+          note: string
+          reported_by: string
+          resolved_at: string | null
+          resolved_by: string | null
+          status: Database["public"]["Enums"]["absence_status"]
+          team_id: string
+          tournament_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          match_id: string
+          note?: string
+          reported_by: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["absence_status"]
+          team_id: string
+          tournament_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          match_id?: string
+          note?: string
+          reported_by?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["absence_status"]
+          team_id?: string
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_absence_reports_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_absence_reports_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_absence_reports_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_matches: {
         Row: {
           away_score: number | null
           away_team_id: string
           created_at: string
+          external_event_id: string | null
+          external_match_id: string | null
+          forfeit_team_id: string | null
           home_score: number | null
           home_team_id: string
           id: string
+          result_source: string
+          result_verified_at: string | null
+          result_verified_by: string | null
           round: string
           scheduled_at: string | null
           status: Database["public"]["Enums"]["match_status"]
@@ -174,9 +310,15 @@ export type Database = {
           away_score?: number | null
           away_team_id: string
           created_at?: string
+          external_event_id?: string | null
+          external_match_id?: string | null
+          forfeit_team_id?: string | null
           home_score?: number | null
           home_team_id: string
           id?: string
+          result_source?: string
+          result_verified_at?: string | null
+          result_verified_by?: string | null
           round?: string
           scheduled_at?: string | null
           status?: Database["public"]["Enums"]["match_status"]
@@ -188,9 +330,15 @@ export type Database = {
           away_score?: number | null
           away_team_id?: string
           created_at?: string
+          external_event_id?: string | null
+          external_match_id?: string | null
+          forfeit_team_id?: string | null
           home_score?: number | null
           home_team_id?: string
           id?: string
+          result_source?: string
+          result_verified_at?: string | null
+          result_verified_by?: string | null
           round?: string
           scheduled_at?: string | null
           status?: Database["public"]["Enums"]["match_status"]
@@ -202,6 +350,13 @@ export type Database = {
           {
             foreignKeyName: "tournament_matches_away_team_id_fkey"
             columns: ["away_team_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_matches_forfeit_team_id_fkey"
+            columns: ["forfeit_team_id"]
             isOneToOne: false
             referencedRelation: "tournament_teams"
             referencedColumns: ["id"]
@@ -271,6 +426,9 @@ export type Database = {
           created_at: string
           created_by: string
           description: string
+          drawn_at: string | null
+          forfeit_score: number
+          game_name: string
           id: string
           location: string
           max_players: number
@@ -291,6 +449,9 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string
+          drawn_at?: string | null
+          forfeit_score?: number
+          game_name?: string
           id?: string
           location?: string
           max_players?: number
@@ -311,6 +472,9 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string
+          drawn_at?: string | null
+          forfeit_score?: number
+          game_name?: string
           id?: string
           location?: string
           max_players?: number
@@ -425,6 +589,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      advance_football_game_state: {
+        Args: {
+          _expected_version: number
+          _match_id: string
+          _state: Json
+          _status: Database["public"]["Enums"]["football_game_status"]
+        }
+        Returns: boolean
+      }
       award_tournament_prizes: {
         Args: { _team_ids: string[]; _tournament_id: string }
         Returns: number
@@ -438,6 +611,11 @@ export type Database = {
         }
         Returns: string
       }
+      declare_match_forfeit: {
+        Args: { _forfeit_team_id: string; _match_id: string }
+        Returns: undefined
+      }
+      draw_tournament: { Args: { _tournament_id: string }; Returns: number }
       get_wallet_summary: {
         Args: never
         Returns: {
@@ -457,6 +635,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      join_football_game: { Args: { _match_id: string }; Returns: undefined }
       list_member_surveys: {
         Args: never
         Returns: {
@@ -494,8 +673,22 @@ export type Database = {
           title: string
         }[]
       }
+      record_game_result: {
+        Args: {
+          _away_score: number
+          _event_id: string
+          _external_match_id?: string
+          _home_score: number
+          _match_id: string
+        }
+        Returns: undefined
+      }
       register_team: {
         Args: { _name: string; _players: string[]; _tournament_id: string }
+        Returns: string
+      }
+      report_match_absence: {
+        Args: { _match_id: string; _note?: string; _team_id: string }
         Returns: string
       }
       request_withdrawal: {
@@ -505,6 +698,28 @@ export type Database = {
           _method: Database["public"]["Enums"]["payout_method"]
         }
         Returns: string
+      }
+      review_absence_report: {
+        Args: {
+          _decision: Database["public"]["Enums"]["absence_status"]
+          _report_id: string
+        }
+        Returns: undefined
+      }
+      review_tournament_team: {
+        Args: {
+          _status: Database["public"]["Enums"]["team_status"]
+          _team_id: string
+        }
+        Returns: undefined
+      }
+      save_match_result: {
+        Args: { _away_score: number; _home_score: number; _match_id: string }
+        Returns: undefined
+      }
+      set_football_input: {
+        Args: { _kick: boolean; _match_id: string; _x: number; _y: number }
+        Returns: undefined
       }
       start_deposit: {
         Args: {
@@ -520,7 +735,9 @@ export type Database = {
       }
     }
     Enums: {
+      absence_status: "signale" | "confirme" | "rejete"
       app_role: "admin" | "moderator" | "user"
+      football_game_status: "attente" | "en_cours" | "termine"
       match_status: "prevu" | "joue" | "annule"
       payout_method:
         | "orange_money"
@@ -673,7 +890,9 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      absence_status: ["signale", "confirme", "rejete"],
       app_role: ["admin", "moderator", "user"],
+      football_game_status: ["attente", "en_cours", "termine"],
       match_status: ["prevu", "joue", "annule"],
       payout_method: [
         "orange_money",

@@ -3,6 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 export type TournamentRow = Database["public"]["Tables"]["tournaments"]["Row"];
 export type TeamRow = Database["public"]["Tables"]["tournament_teams"]["Row"];
 export type MatchRow = Database["public"]["Tables"]["tournament_matches"]["Row"];
+export type AbsenceReportRow = Database["public"]["Tables"]["tournament_absence_reports"]["Row"];
 export type TournamentStatus = Database["public"]["Enums"]["tournament_status"];
 export type TeamStatus = Database["public"]["Enums"]["team_status"];
 export type MatchStatus = Database["public"]["Enums"]["match_status"];
@@ -165,6 +166,7 @@ export type TournamentForm = {
   prize_first: string;
   prize_second: string;
   prize_third: string;
+  forfeit_score: string;
 };
 
 export const EMPTY_TOURNAMENT_FORM: TournamentForm = {
@@ -180,6 +182,7 @@ export const EMPTY_TOURNAMENT_FORM: TournamentForm = {
   prize_first: "0",
   prize_second: "0",
   prize_third: "0",
+  forfeit_score: "2",
 };
 
 const int = (s: string) => (/^\d+$/.test(s.trim()) ? Number(s.trim()) : NaN);
@@ -198,6 +201,8 @@ export function validateTournamentForm(f: TournamentForm): string | null {
     const v = int(p || "0");
     if (!(v >= 0 && v <= 100_000_000)) return "Chaque prix doit être un montant entre 0 et 100 000 000 GNF.";
   }
+  const forfeitScore = int(f.forfeit_score);
+  if (!(forfeitScore >= 0 && forfeitScore <= 20)) return "Le score de forfait doit être entre 0 et 20 buts.";
   return null;
 }
 
@@ -215,6 +220,7 @@ export function formToRow(f: TournamentForm) {
     prize_first: int(f.prize_first || "0"),
     prize_second: int(f.prize_second || "0"),
     prize_third: int(f.prize_third || "0"),
+    forfeit_score: int(f.forfeit_score),
   };
 }
 
@@ -239,6 +245,7 @@ export function rowToForm(t: TournamentRow): TournamentForm {
     prize_first: String(t.prize_first),
     prize_second: String(t.prize_second),
     prize_third: String(t.prize_third),
+    forfeit_score: String(t.forfeit_score),
   };
 }
 

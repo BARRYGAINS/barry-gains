@@ -52,4 +52,9 @@ describe("validateTournamentForm", () => {
     expect(validateTournamentForm({ ...EMPTY_TOURNAMENT_FORM, title: "Coupe", min_players: "7", max_players: "5" })).toMatch(/maximum/);
     expect(validateTournamentForm({ ...EMPTY_TOURNAMENT_FORM, title: "Coupe" })).toBeNull();
   });
+
+  it("applique un forfait 2-0 par défaut et refuse un score irréaliste", () => {
+    expect(EMPTY_TOURNAMENT_FORM.forfeit_score).toBe("2");
+    expect(validateTournamentForm({ ...EMPTY_TOURNAMENT_FORM, title: "Coupe", forfeit_score: "21" })).toMatch(/forfait/);
+  });
 });

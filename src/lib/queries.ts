@@ -125,6 +125,30 @@ export const tournamentMatchesQuery = (tournamentId: string) =>
     },
   });
 
+export const tournamentQuery = (tournamentId: string) =>
+  queryOptions({
+    queryKey: ["tournament", tournamentId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("tournaments").select("*").eq("id", tournamentId).single();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const tournamentAbsencesQuery = (tournamentId: string) =>
+  queryOptions({
+    queryKey: ["tournament-absences", tournamentId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tournament_absence_reports")
+        .select("*")
+        .eq("tournament_id", tournamentId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export const adminTournamentsQuery = () =>
   queryOptions({
     queryKey: ["admin", "tournaments"],

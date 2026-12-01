@@ -6,7 +6,16 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, CalendarDays, Clock, Loader2, MapPin, Plus, Shield, Trash2, Users, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { memberTournamentsQuery, tournamentMatchesQuery, tournamentTeamsQuery } from "@/lib/queries";
+import {
+  isAdminQuery,
+  memberTournamentsQuery,
+  tournamentAbsencesQuery,
+  tournamentMatchesQuery,
+  tournamentQuery,
+  tournamentTeamsQuery,
+} from "@/lib/queries";
+import { AdminTournamentPanel } from "@/components/tournament-admin";
+import type { AbsenceReportRow, MatchRow } from "@/lib/tournaments";
 import {
   PLACE_LABELS,
   cleanPlayers,
@@ -37,8 +46,11 @@ export const Route = createFileRoute("/_authenticated/tournois_/$tournamentId")(
     const list = await context.queryClient.ensureQueryData(memberTournamentsQuery(context.user.id));
     if (!list.some((t) => t.id === params.tournamentId)) throw notFound();
     await Promise.all([
+      context.queryClient.ensureQueryData(tournamentQuery(params.tournamentId)),
       context.queryClient.ensureQueryData(tournamentTeamsQuery(params.tournamentId)),
       context.queryClient.ensureQueryData(tournamentMatchesQuery(params.tournamentId)),
+      context.queryClient.ensureQueryData(tournamentAbsencesQuery(params.tournamentId)),
+      context.queryClient.ensureQueryData(isAdminQuery(context.user.id)),
     ]);
   },
   errorComponent: ({ error }) => (
@@ -60,18 +72,21 @@ export const Route = createFileRoute("/_authenticated/tournois_/$tournamentId")(
 function TournamentPage() {
   const { user } = Route.useRouteContext();
   const { tournamentId } = Route.useParams();
-  const { data: list } = useSuspenseQuery(memberTournamentsQuery(user.id));
   const { data: teams } = useSuspenseQuery(tournamentTeamsQuery(tournamentId));
   const { data: matches } = useSuspenseQuery(tournamentMatchesQuery(tournamentId));
-  const t = list.find((x) => x.id === tournamentId)!;
+  const { data: t } = useSuspenseQuery(tournamentQuery(tournamentId));
+  const { data: absences } = useSuspenseQuery(tournamentAbsencesQuery(tournamentId));
+  const { data: isAdmin } = useSuspenseQuery(isAdminQuery(user.id));
 
   const myTeam = teams.find((x) => x.captain_id === user.id) ?? null;
   const accepted = teams.filter((x) => x.status === "acceptee");
   const names = Object.fromEntries(teams.map((x) => [x.id, x.name]));
   const standings = computeStandings(teams, matches);
   const podium = [...accepted].filter((x) => x.final_rank).sort((a, b) => a.final_rank! - b.final_rank!);
-  const left = teamsLeft(t.max_teams, t.teams_taken);
-  const canJoin = registrationOpen(t, t.teams_taken) && !myTeam;
+  const taken = teams.filter((x) => x.status !== "refusee").length;
+  const left = teamsLeft(t.max_teams, taken);
+  const canJoin = registrationOpen(t, taken) && !myTeam;
+  const myMatches = myTeam ? matches.filter((m) => m.home_team_id === myTeam.id || m.away_team_id === myTeam.id) : [];
 
   return (
     <div className="space-y-5">
@@ -101,6 +116,10 @@ function TournamentPage() {
         </div>
       </div>
 
+      {isAdmin && (
+        <AdminTournamentPanel tournament={t} teams={teams} matches={matches} absences={absences} standings={standings} />
+      )}
+
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">Prix</h2>
         <PrizeList prizes={[t.prize_first, t.prize_second, t.prize_third]} />
@@ -127,10 +146,11 @@ function TournamentPage() {
       ) : null}
 
       <Tabs defaultValue={matches.length > 0 ? "matchs" : "equipes"}>
-        <TabsList className="grid h-9 w-full grid-cols-3 rounded-xl bg-muted">
-          <TabsTrigger value="classement" className="rounded-lg text-xs">Classement</TabsTrigger>
-          <TabsTrigger value="matchs" className="rounded-lg text-xs">Matchs ({matches.length})</TabsTrigger>
-          <TabsTrigger value="equipes" className="rounded-lg text-xs">Équipes ({accepted.length})</TabsTrigger>
+        <TabsList className={`grid h-9 w-full ${myTeam?.status === "acceptee" ? "grid-cols-4" : "grid-cols-3"} rounded-xl bg-muted`}>
+          <TabsTrigger value="classement" className="rounded-lg px-1 text-[11px]">Classement</TabsTrigger>
+          <TabsTrigger value="matchs" className="rounded-lg px-1 text-[11px]">Matchs ({matches.length})</TabsTrigger>
+          {myTeam?.status === "acceptee" && <TabsTrigger value="mes-matchs" className="rounded-lg px-1 text-[11px]">Mes matchs ({myMatches.length})</TabsTrigger>}
+          <TabsTrigger value="equipes" className="rounded-lg px-1 text-[11px]">Équipes ({accepted.length})</TabsTrigger>
         </TabsList>
         <TabsContent value="classement" className="mt-3">
           <StandingsTable rows={standings} highlight={myTeam?.id ?? null} />
@@ -144,6 +164,20 @@ function TournamentPage() {
             matches.map((m) => <MatchLine key={m.id} match={m} names={names} />)
           )}
         </TabsContent>
+        {myTeam?.status === "acceptee" && (
+          <TabsContent value="mes-matchs" className="mt-3 space-y-2.5">
+            <p className="rounded-2xl bg-surface p-3 text-[11px] text-muted-foreground">
+              Votre adversaire, la date, l’heure et vos résultats précédents sont réunis ici.
+            </p>
+            {myMatches.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Votre calendrier sera visible après le tirage.</p>
+            ) : (
+              myMatches.map((m) => (
+                <MemberMatch key={m.id} match={m} names={names} myTeamId={myTeam.id} reports={absences.filter((a) => a.reported_by === user.id)} />
+              ))
+            )}
+          </TabsContent>
+        )}
         <TabsContent value="equipes" className="mt-3">
           {accepted.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
@@ -172,6 +206,58 @@ function TournamentPage() {
             </div>
           )}
         </section>
+      )}
+    </div>
+  );
+}
+
+function MemberMatch({ match, names, myTeamId, reports }: { match: MatchRow; names: Record<string, string>; myTeamId: string; reports: AbsenceReportRow[] }) {
+  const [open, setOpen] = useState(false);
+  const opponentId = match.home_team_id === myTeamId ? match.away_team_id : match.home_team_id;
+  const [teamId, setTeamId] = useState(opponentId);
+  const [note, setNote] = useState("");
+  const queryClient = useQueryClient();
+  const myReports = reports.filter((r) => r.match_id === match.id);
+  const report = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("report_match_absence", { _match_id: match.id, _team_id: teamId, _note: note.trim() });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      toast.success("Absence signalée. L’organisateur doit la vérifier.");
+      setOpen(false);
+      setNote("");
+      queryClient.invalidateQueries({ queryKey: ["tournament-absences", match.tournament_id] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+  return (
+    <div className="space-y-2">
+      <MatchLine match={match} names={names} />
+      {myReports.length > 0 && (
+        <p className="text-center text-[11px] text-warning">Signalement envoyé · {myReports[0]?.status === "signale" ? "en attente de vérification" : myReports[0]?.status === "confirme" ? "absence confirmée" : "signalement rejeté"}</p>
+      )}
+      {match.status === "prevu" && (
+        <>
+          <Button size="sm" variant="ghost" className="w-full text-xs" onClick={() => setOpen(!open)}>
+            <X /> Signaler une absence
+          </Button>
+          {open && (
+            <div className="space-y-3 rounded-2xl border border-border bg-surface p-3">
+              <label className="block space-y-1.5 text-xs font-medium">
+                Équipe absente
+                <select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+                  {[match.home_team_id, match.away_team_id].map((id) => <option key={id} value={id}>{names[id]}</option>)}
+                </select>
+              </label>
+              <label className="block space-y-1.5 text-xs font-medium">
+                Précision pour l’organisateur
+                <textarea className="min-h-20 w-full rounded-md border border-input bg-background p-3 text-sm" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. personne n’est connecté à l’heure du match" />
+              </label>
+              <Button size="sm" variant="hero" className="w-full" disabled={report.isPending} onClick={() => report.mutate()}>Envoyer le signalement</Button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

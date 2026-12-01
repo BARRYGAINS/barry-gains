@@ -3,7 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { CalendarDays, ChevronRight, Info, MapPin, Trophy, Users } from "lucide-react";
-import { memberTournamentsQuery } from "@/lib/queries";
+import { isAdminQuery, memberTournamentsQuery } from "@/lib/queries";
+import { TournamentCreateButton } from "@/components/tournament-admin";
 import { registrationOpen, teamsLeft, type MemberTournament } from "@/lib/tournaments";
 import { formatGNF } from "@/lib/wallet";
 import { TournamentStatusBadge } from "@/components/tournament-parts";
@@ -19,7 +20,12 @@ export const Route = createFileRoute("/_authenticated/tournois")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(memberTournamentsQuery(context.user.id)),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(memberTournamentsQuery(context.user.id)),
+      context.queryClient.ensureQueryData(isAdminQuery(context.user.id)),
+    ]);
+  },
   errorComponent: ({ error }) => (
     <div role="alert" className="rounded-2xl border border-destructive/40 p-6 text-sm text-destructive">
       Impossible de charger les tournois. {error instanceof Error ? error.message : ""}
@@ -31,7 +37,9 @@ export const Route = createFileRoute("/_authenticated/tournois")({
 function TournamentsPage() {
   const { user } = Route.useRouteContext();
   const { data: tournaments } = useSuspenseQuery(memberTournamentsQuery(user.id));
+  const { data: isAdmin } = useSuspenseQuery(isAdminQuery(user.id));
 
+  const drafts = isAdmin ? tournaments.filter((t) => t.status === "brouillon") : [];
   const open = tournaments.filter((t) => t.status === "inscriptions");
   const live = tournaments.filter((t) => t.status === "en_cours");
   const past = tournaments.filter((t) => t.status === "termine" || t.status === "annule");
@@ -39,7 +47,10 @@ function TournamentsPage() {
   return (
     <div className="space-y-6">
       <div className="animate-rise">
-        <h1 className="text-2xl font-bold">Tournois de football</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-2xl font-bold">Tournois de football</h1>
+          {isAdmin && <TournamentCreateButton />}
+        </div>
         <p className="mt-1 text-sm text-muted-foreground">
           Inscrivez votre équipe gratuitement, suivez les matchs et le classement. Les prix sont versés après validation
           du classement final.
@@ -53,6 +64,7 @@ function TournamentsPage() {
         </div>
       ) : (
         <>
+          {isAdmin && <Section title="Brouillons" items={drafts} />}
           <Section title="Inscriptions ouvertes" items={open} empty="Aucune inscription ouverte pour le moment." />
           <Section title="En cours" items={live} />
           <Section title="Terminés" items={past} />

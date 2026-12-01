@@ -127,6 +127,13 @@ export function MatchLine({ match: m, names }: { match: MatchRow; names: Record<
         </span>
         <span className="truncate text-sm font-semibold">{names[m.away_team_id] ?? "Équipe"}</span>
       </div>
+      {played && (m.forfeit_team_id || m.result_source === "jeu") && (
+        <p className="mt-2 text-center text-[11px] font-medium text-primary-glow">
+          {m.forfeit_team_id
+            ? `Forfait de ${names[m.forfeit_team_id] ?? "l'équipe"} · score réglementaire`
+            : "Score transmis et vérifié par le jeu"}
+        </p>
+      )}
       {(m.scheduled_at || m.venue) && (
         <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           {m.scheduled_at && (

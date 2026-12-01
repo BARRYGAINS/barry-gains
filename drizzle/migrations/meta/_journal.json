@@ -50,6 +50,20 @@
       "when": 1795160722150,
       "tag": "0006_football_tournaments",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796111108843,
+      "tag": "0007_tournament_admin_draw_forfeits_game_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796111287831,
+      "tag": "0008_integrated_realtime_football_game",
+      "breakpoints": true
     }
   ]
 }
