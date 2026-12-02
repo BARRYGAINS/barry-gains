@@ -109,6 +109,21 @@
   --gradient-fade: linear-gradient(180deg, transparent 0%, var(--background) 92%);
   --shadow-glow: 0 18px 50px -18px color-mix(in oklab, var(--primary) 70%, transparent);
   --shadow-soft: 0 10px 30px -15px oklch(0 0 0 / 70%);
+  /* Football scene palette — consumed by Three.js after mount. */
+  --football-grass: #268153;
+  --football-grass-light: #32945f;
+  --football-lines: #f0f5eb;
+  --football-sky: #b9d5dd;
+  --football-concrete: #667778;
+  --football-seat: #35404a;
+  --football-violet: #9962ed;
+  --football-coral: #ef6470;
+  --football-mint: #6be0c4;
+  --football-gold: #f5cf61;
+  --football-skin: #9d6b4d;
+  --football-ink: #252931;
+  --football-sun: #fff0d6;
+  --football-net: #d1ded5;
 }
 
 @layer base {
@@ -168,3 +183,33 @@
 @utility animate-rise {
   animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+
+.football-shell { position: fixed; inset: 0; z-index: 80; background: var(--background); overflow: hidden; height: 100dvh; }
+.football-scene { position: absolute; inset: 0; }
+.football-hud { position: absolute; inset: 0; pointer-events: none; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.football-hud button, .football-hud input, .football-hud select, .football-hud [role=dialog] { pointer-events: auto; }
+.football-joystick { width: 128px; height: 128px; border-radius: 50%; border: 2px solid var(--border); background: color-mix(in srgb, var(--background) 65%, transparent); display: grid; place-items: center; touch-action: none; pointer-events: auto; }
+.football-knob { width: 56px; height: 56px; border-radius: 50%; background: var(--foreground); opacity: .8; pointer-events: none; }
+.football-controls { position: absolute; inset-inline: 18px; bottom: max(22px, env(safe-area-inset-bottom)); display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.football-actions { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; }
+.football-actions button { width: 64px; height: 64px; padding: 0; border-radius: 50%; flex-direction: column; gap: 2px; font-size: 10px; touch-action: none; }
+.football-score { background: color-mix(in srgb, var(--background) 92%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; text-align: center; font-variant-numeric: tabular-nums; }
+.football-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--background) 75%, transparent); padding: 20px; pointer-events: auto; }
+.football-dialog { width: min(100%, 420px); max-height: 90dvh; overflow: auto; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+.football-modes { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.football-team-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--football-violet); }
+.football-team-dot[data-kit=coral] { background: var(--football-coral); }
+.football-team-dot[data-kit=mint] { background: var(--football-mint); }
+.football-team-dot[data-kit=gold] { background: var(--football-gold); }
+@media (max-width: 480px) {
+  .football-joystick { width: 112px; height: 112px; }
+  .football-controls { inset-inline: 10px; gap: 8px; }
+  .football-actions { grid-template-columns: repeat(3, 60px); gap: 6px; }
+  .football-actions button { width: 60px; height: 64px; }
+}
+@media (max-height: 500px) {
+  .football-actions { grid-template-columns: repeat(3, 64px); }
+  .football-controls { bottom: max(10px, env(safe-area-inset-bottom)); }
+  .football-score { padding: 4px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .football-shell * { scroll-behavior: auto; } }

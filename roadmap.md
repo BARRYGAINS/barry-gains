@@ -12,3 +12,8 @@
 - [ ] Tournois : récompenses aux gagnants, toujours en attente de validation admin
 - [ ] Jeu de football intégré à BARRY GAINS : matchs multijoueurs en ligne depuis les rencontres du tournoi
 - [ ] Jeu intégré : transmettre automatiquement les scores vérifiés au tournoi, sans saisie ni appel public falsifiable
+- [ ] Jeu 3D dans la rubrique existante : équipes, gardiens, joystick, passe, tir, dribble, tacle, sprint, pause et résultats
+- [ ] Amicaux contre l’ordinateur et entraînement attaque/défense/gardien, sans incidence sur les tournois
+- [ ] Amicaux en ligne à deux : invitation, synchronisation, arrêt sur déconnexion et vérification avec deux comptes
+- [ ] Compétition 3D avec scores fiables : bloquée par l’absence d’un serveur de simulation dédié (ne pas créditer de résultats clients)
+- [ ] Vérification sur vrais appareils Android/iPhone : matériel non disponible dans le bac à sable
