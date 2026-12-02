@@ -1,0 +1,2 @@
+- Frappes et pas : land.ogg et walking.ogg, Kenney Starter Kit 3D Platformer, https://github.com/KenneyNL/Starter-Kit-3D-Platformer ; CC0, vérifié dans le README. Sons adaptés d’une base de jeu, pas un enregistrement de stade.
+- Sifflet et signal de but synthétisés par Web Audio. Ambiance de stade enregistrée non encore fournie.
