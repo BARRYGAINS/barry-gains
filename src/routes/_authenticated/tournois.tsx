@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { CalendarDays, ChevronRight, Info, MapPin, Trophy, Users } from "lucide-react";
+import { Gamepad2, CalendarDays, ChevronRight, Info, MapPin, Trophy, Users } from "lucide-react";
 import { isAdminQuery, memberTournamentsQuery } from "@/lib/queries";
 import { TournamentCreateButton } from "@/components/tournament-admin";
 import { registrationOpen, teamsLeft, type MemberTournament } from "@/lib/tournaments";
@@ -55,6 +55,9 @@ function TournamentsPage() {
           Inscrivez votre équipe gratuitement, suivez les matchs et le classement. Les prix sont versés après validation
           du classement final.
         </p>
+        <Link to="/football" className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary text-base font-bold tracking-wide text-primary-foreground shadow-lg hover:bg-primary/90">
+          <Gamepad2 className="size-5" /> JOUER AU FOOTBALL
+        </Link>
       </div>
 
       {tournaments.length === 0 ? (

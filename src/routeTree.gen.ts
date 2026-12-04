@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBoutiqueRouteImport } from './routes/_authenticated/boutique'
+import { Route as AuthenticatedFootballRouteImport } from './routes/_authenticated/football'
 import { Route as AuthenticatedPortefeuilleRouteImport } from './routes/_authenticated/portefeuille'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as AuthenticatedSondagesRouteImport } from './routes/_authenticated/sondages'
@@ -54,6 +55,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 const AuthenticatedBoutiqueRoute = AuthenticatedBoutiqueRouteImport.update({
   id: '/boutique',
   path: '/boutique',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFootballRoute = AuthenticatedFootballRouteImport.update({
+  id: '/football',
+  path: '/football',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPortefeuilleRoute =
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/boutique': typeof AuthenticatedBoutiqueRoute
+  '/football': typeof AuthenticatedFootballRoute
   '/portefeuille': typeof AuthenticatedPortefeuilleRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/sondages': typeof AuthenticatedSondagesRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/boutique': typeof AuthenticatedBoutiqueRoute
+  '/football': typeof AuthenticatedFootballRoute
   '/portefeuille': typeof AuthenticatedPortefeuilleRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/sondages': typeof AuthenticatedSondagesRoute
@@ -162,6 +170,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/boutique': typeof AuthenticatedBoutiqueRoute
+  '/_authenticated/football': typeof AuthenticatedFootballRoute
   '/_authenticated/portefeuille': typeof AuthenticatedPortefeuilleRoute
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/sondages': typeof AuthenticatedSondagesRoute
@@ -182,6 +191,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/admin'
     | '/boutique'
+    | '/football'
     | '/portefeuille'
     | '/profil'
     | '/sondages'
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/admin'
     | '/boutique'
+    | '/football'
     | '/portefeuille'
     | '/profil'
     | '/sondages'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/admin'
     | '/_authenticated/boutique'
+    | '/_authenticated/football'
     | '/_authenticated/portefeuille'
     | '/_authenticated/profil'
     | '/_authenticated/sondages'
@@ -283,6 +295,13 @@ declare module '@tanstack/react-router' {
       path: '/boutique'
       fullPath: '/boutique'
       preLoaderRoute: typeof AuthenticatedBoutiqueRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/football': {
+      id: '/_authenticated/football'
+      path: '/football'
+      fullPath: '/football'
+      preLoaderRoute: typeof AuthenticatedFootballRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/portefeuille': {
@@ -368,6 +387,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBoutiqueRoute: typeof AuthenticatedBoutiqueRoute
+  AuthenticatedFootballRoute: typeof AuthenticatedFootballRoute
   AuthenticatedPortefeuilleRoute: typeof AuthenticatedPortefeuilleRoute
   AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
   AuthenticatedSondagesRoute: typeof AuthenticatedSondagesRoute
@@ -382,6 +402,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBoutiqueRoute: AuthenticatedBoutiqueRoute,
+  AuthenticatedFootballRoute: AuthenticatedFootballRoute,
   AuthenticatedPortefeuilleRoute: AuthenticatedPortefeuilleRoute,
   AuthenticatedProfilRoute: AuthenticatedProfilRoute,
   AuthenticatedSondagesRoute: AuthenticatedSondagesRoute,

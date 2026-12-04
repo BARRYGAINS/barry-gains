@@ -11,7 +11,7 @@ import type { Kit, Palette } from "./palette";
 type Avatar = { group: Group; mixer: AnimationMixer; object: Object3D; walk: ReturnType<AnimationMixer["clipAction"]> | null; idle: ReturnType<AnimationMixer["clipAction"]> | null; leg: Object3D | null; moving: boolean };
 type SceneProps = { sim: FootballSimulation; input: MutableRefObject<Input>; paused: MutableRefObject<boolean>;
   online: boolean; side: 0 | 1; palette: Palette; kits: [Kit, Kit]; audio: FootballAudio;
-  onHud: (s: MatchState) => void; onReady: () => void; preview?: boolean };
+  onHud: (s: MatchState) => void; onReady: () => void; preview?: boolean; view?: "large" | "proche" };
 
 function pitchTexture(palette: Palette) {
   const canvas = document.createElement("canvas"); canvas.width = 1024; canvas.height = 672;
@@ -124,7 +124,7 @@ function PlayerModel({ id, palette, kit, keeper, avatars }: { id: number; palett
 }
 
 function WorldScene(props: SceneProps) {
-  const { sim, input, paused, online, side, palette, kits, audio, onHud, onReady, preview = false } = props;
+  const { sim, input, paused, online, side, palette, kits, audio, onHud, onReady, preview = false, view = "large" } = props;
   const avatars = useMemo(() => new Map<number, Avatar>(), []);
   const ball = useRef<Mesh>(null); const marker = useRef<Mesh>(null);
   const ready = useRef(false); const hudClock = useRef(0); const lastEvent = useRef(0);
@@ -159,8 +159,14 @@ function WorldScene(props: SceneProps) {
     if (marker.current && selected) marker.current.position.set(selected.x, .035, selected.z);
     const portrait = size.width < size.height;
     const x = preview ? 0 : Math.max(-17, Math.min(17, s.ball.x * .7));
-    desiredCamera.set(x, portrait ? 54 : 38, portrait ? 49 : 36);
-    camera.position.lerp(desiredCamera, 1 - Math.exp(-3 * dt)); camera.lookAt(x, 0, preview ? 0 : s.ball.z * .2);
+    if (view === "proche" && !preview) {
+      const cx = Math.max(-26, Math.min(26, s.ball.x)); const cz = s.ball.z;
+      desiredCamera.set(cx, portrait ? 22 : 13, cz + (portrait ? 22 : 17));
+      camera.position.lerp(desiredCamera, 1 - Math.exp(-4 * dt)); camera.lookAt(cx, 0, cz);
+    } else {
+      desiredCamera.set(x, portrait ? 54 : 38, portrait ? 49 : 36);
+      camera.position.lerp(desiredCamera, 1 - Math.exp(-3 * dt)); camera.lookAt(x, 0, preview ? 0 : s.ball.z * .2);
+    }
     if (!preview && s.event !== lastEvent.current) { lastEvent.current = s.event; audio.play(s.lastEvent); }
     if (selected && !paused.current && !preview) audio.step(Math.hypot(selected.vx, selected.vz) > .5);
     hudClock.current += rawDt;

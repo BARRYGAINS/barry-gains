@@ -156,7 +156,8 @@ export class FootballSimulation {
     const dt = clamp(rawDt, 0, .05); const s = this.state;
     if (!dt || s.phase === "finished") return;
     if (s.mode === "amical") { s.elapsed = Math.min(s.duration, s.elapsed + dt); finishMatch(s); }
-    if (s.phase === "finished") return;
+    // finishMatch mutates s.phase; re-read it so TypeScript does not keep the earlier narrowing.
+    if ((s.phase as MatchState["phase"]) === "finished") return;
     if (s.phase === "goal") {
       s.restart -= dt;
       if (s.restart <= 0) {
