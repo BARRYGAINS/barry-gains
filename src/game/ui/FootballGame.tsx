@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Copy, Pause, Play, Video, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Copy, Maximize, Pause, Play, Smartphone, Video, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input as TextInput } from "@/components/ui/input";
 import FootballScene from "../scene/FootballScene";
@@ -10,6 +10,8 @@ import { readPalette, type Kit, type Palette } from "../scene/palette";
 import { FootballSimulation, neutralInput, type MatchState, type Mode } from "../sim/football";
 import { useFriendlyRoom, type Room } from "../network/useFriendlyRoom";
 import { validRoomCode } from "../network/protocol";
+import { enterLandscape, needsLandscape } from "./display";
+import MatchRadar from "./MatchRadar";
 
 const KITS: { kit: Kit; name: string }[] = [
   { kit: "violet", name: "Barry Violet" }, { kit: "coral", name: "Conakry Rouge" },
@@ -36,6 +38,8 @@ export default function FootballGame() {
   const [palette, setPalette] = useState<Palette | null>(null);
   useEffect(() => setPalette(readPalette()), []);
   const audio = useMemo(() => new FootballAudio(), []);
+  const shell = useRef<HTMLDivElement>(null);
+  const launch = () => { void enterLandscape(shell.current); void audio.start(); setScreen("match"); setSession(n => n + 1); };
 
   const start = (k: Kind, m: Mode = "amical") => { setKind(k); setMode(m); void audio.start(); setScreen(k === "entrainement" ? "match" : "equipes"); setSession(n => n + 1); };
 
@@ -44,7 +48,7 @@ export default function FootballGame() {
     return <Match key={session} kind={kind} mode={mode} kits={kits} palette={palette} audio={audio} room={kind === "ligne" ? room : null}
       onQuit={() => { setRoom(null); setScreen("menu"); }} onReplay={() => setSession(n => n + 1)} />;
   }
-  return <div className="football-shell grid-glow overflow-y-auto">
+  return <div ref={shell} className="football-shell grid-glow overflow-y-auto">
     <div className="mx-auto flex min-h-full max-w-lg flex-col gap-5 p-5 pt-[max(20px,env(safe-area-inset-top))]">
       <div className="flex items-center gap-3">
         {screen === "menu"
@@ -61,33 +65,30 @@ export default function FootballGame() {
         </section>
         <section className="space-y-2">
           <h2 className="text-sm font-semibold text-muted-foreground">ENTRAÎNEMENT</h2>
-          <div className="grid gap-2">{MODES.map(m => <button key={m.mode} type="button" onClick={() => start("entrainement", m.mode)}
-            className="rounded-lg border border-border bg-card p-3 text-left hover:border-primary">
-            <span className="font-semibold">{m.label}</span><span className="block text-xs text-muted-foreground">{m.text}</span></button>)}</div>
+          <div className="grid gap-2">{MODES.map(m => <Button key={m.mode} variant="glass" onClick={() => { void enterLandscape(shell.current); start("entrainement", m.mode); }}
+            className="h-auto flex-col items-start p-3 text-left">
+            <span className="font-semibold">{m.label}</span><span className="block text-xs text-muted-foreground">{m.text}</span></Button>)}</div>
         </section>
-        <section className="rounded-lg border border-border bg-card p-3 text-xs text-muted-foreground">
-          <h2 className="mb-1 font-semibold text-foreground">TOURNOIS</h2>
-          Les compétitions officielles sont organisées uniquement par l’administrateur dans la rubrique Tournois. Les amicaux et l’entraînement ne changent aucun résultat ni aucun gain.
-        </section>
+        <Button asChild variant="ghost"><Link to="/tournois">Mes tournois</Link></Button>
       </>}
 
       {screen === "equipes" && <>
         <h2 className="text-lg font-semibold">Choisissez les équipes et maillots</h2>
         {([0, 1] as const).map(side => <div key={side} className="space-y-2">
           <p className="text-sm text-muted-foreground">{side === 0 ? "Votre équipe" : kind === "ligne" ? "Équipe de votre ami" : "Adversaire"}</p>
-          <div className="grid grid-cols-2 gap-2">{KITS.map(k => <button key={k.kit} type="button" aria-pressed={kits[side] === k.kit}
+          <div className="grid grid-cols-2 gap-2">{KITS.map(k => <Button variant="glass" key={k.kit} type="button" aria-pressed={kits[side] === k.kit}
             disabled={kits[side === 0 ? 1 : 0] === k.kit}
             onClick={() => setKits(prev => side === 0 ? [k.kit, prev[1]] : [prev[0], k.kit])}
-            className="flex items-center gap-2 rounded-lg border border-border bg-card p-3 text-sm disabled:opacity-40 aria-pressed:border-primary aria-pressed:bg-primary/15">
-            <span className="football-team-dot" data-kit={k.kit} />{k.name}</button>)}</div>
+            className="h-auto justify-start whitespace-normal p-3 text-sm disabled:opacity-40 aria-pressed:border-primary aria-pressed:bg-primary/15">
+            <span className="football-team-dot shrink-0" data-kit={k.kit} />{k.name}</Button>)}</div>
         </div>)}
         {kind === "ia"
-          ? <Button variant="hero" className="h-12" onClick={() => start("ia")}>Coup d’envoi</Button>
+          ? <Button variant="hero" className="h-12" onClick={launch}>Coup d’envoi</Button>
           : <div className="space-y-3 rounded-lg border border-border bg-card p-4">
-            <Button variant="hero" className="h-12 w-full" onClick={() => { const code = crypto.randomUUID(); void audio.start(); setRoom({ code, host: true, playerId: code }); setKind("ligne"); setSession(n => n + 1); setScreen("salon"); }}>Créer un salon</Button>
+            <Button variant="hero" className="h-12 w-full" onClick={() => { const code = crypto.randomUUID(); void enterLandscape(shell.current); void audio.start(); setRoom({ code, host: true, playerId: code }); setKind("ligne"); setSession(n => n + 1); setScreen("salon"); }}>Créer un salon</Button>
             <p className="text-center text-xs text-muted-foreground">ou rejoindre avec le code reçu</p>
             <form className="flex gap-2" onSubmit={e => { e.preventDefault(); const code = joinCode.trim(); if (!validRoomCode(code)) return;
-              void audio.start(); setRoom({ code, host: false, playerId: crypto.randomUUID() }); setKind("ligne"); setSession(n => n + 1); setScreen("salon"); }}>
+              void enterLandscape(shell.current); void audio.start(); setRoom({ code, host: false, playerId: crypto.randomUUID() }); setKind("ligne"); setSession(n => n + 1); setScreen("salon"); }}>
               <TextInput aria-label="Code du salon" placeholder="Code du salon" value={joinCode} onChange={e => setJoinCode(e.target.value)} />
               <Button type="submit" disabled={!validRoomCode(joinCode.trim())}>Rejoindre</Button>
             </form>
@@ -102,20 +103,37 @@ function Match({ kind, mode, kits, palette, audio, room, onQuit, onReplay }: { k
   const input = useRef(neutralInput()); const paused = useRef(false);
   const [hud, setHud] = useState<MatchState>(() => sim.snapshot());
   const [isPaused, setPaused] = useState(false); const [ready, setReady] = useState(false);
-  const [muted, setMuted] = useState(false); const [view, setView] = useState<"large" | "proche">("large");
+  const [muted, setMuted] = useState(false); const [view, setView] = useState<"large" | "proche">("proche");
+  const [portrait, setPortrait] = useState(false);
+  const matchShell = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const update = () => setPortrait(needsLandscape(window.innerWidth, window.innerHeight, matchMedia("(pointer: coarse)").matches));
+    update(); window.addEventListener("resize", update);
+    return () => { window.removeEventListener("resize", update); screen.orientation?.unlock?.(); };
+  }, []);
   const online = useFriendlyRoom(room, sim, input, paused);
   const side = room && !room.host ? 1 : 0;
   const isOnline = room !== null;
   const waiting = isOnline && online.connection !== "playing";
-  const togglePause = (v: boolean) => { paused.current = v; setPaused(v); };
+  const togglePause = (v: boolean) => setPaused(v);
+  useEffect(() => { paused.current = isPaused || portrait || !ready; }, [isPaused, portrait, ready]);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const debug = { get state() { return sim.snapshot(); }, get input() { return { ...input.current }; }, get connection() { return online.connection; },
+      sim: (seconds: number) => { for (let t = 0; t < Math.min(seconds, 180); t += .05) sim.step(.05, input.current); } };
+    const win = window as Window & { __game?: typeof debug };
+    win.__game = debug;
+    return () => { if (win.__game === debug) delete win.__game; };
+  }, [sim, online.connection]);
   const finished = hud.phase === "finished";
   const mine = hud.score[side]; const theirs = hud.score[side === 0 ? 1 : 0];
-  return <div className="football-shell" data-scene-ready={ready ? "true" : undefined}>
+  return <div ref={matchShell} className="football-shell" data-scene-ready={ready ? "true" : undefined}>
     <div className="football-scene"><FootballScene sim={sim} input={input} paused={paused} online={isOnline} side={side} palette={palette} kits={kits} audio={audio}
       view={view} onHud={s => setHud({ ...s, score: [...s.score] as [number, number] })} onReady={() => setReady(true)} /></div>
     <div className="football-hud">
       <div className="flex items-start justify-between gap-2">
-        <Button variant="glass" size="icon" aria-label="Pause" onClick={() => togglePause(true)}><Pause /></Button>
+        <div className="flex gap-2"><Button variant="glass" size="icon" aria-label="Pause" onClick={() => togglePause(true)}><Pause /></Button>
+          <Button variant="glass" size="icon" aria-label="Plein écran" onClick={() => void enterLandscape(matchShell.current)}><Maximize /></Button></div>
         <div className="football-score" aria-label="Tableau de score">
           <div className="flex items-center gap-2 font-bold"><span className="football-team-dot" data-kit={kits[0]} />
             <span data-testid="score">{hud.score[0]} - {hud.score[1]}</span><span className="football-team-dot" data-kit={kits[1]} /></div>
@@ -124,7 +142,8 @@ function Match({ kind, mode, kits, palette, audio, room, onQuit, onReplay }: { k
         <Button variant="glass" size="icon" aria-label={view === "large" ? "Caméra proche" : "Caméra large"} onClick={() => setView(v => v === "large" ? "proche" : "large")}><Video /></Button>
       </div>
       {hud.phase === "goal" && <p className="mt-16 text-center text-5xl font-black text-primary-glow drop-shadow-lg">BUT !</p>}
-      <TouchControls input={input} disabled={isPaused || finished || waiting || !ready} />
+      <MatchRadar state={hud} kits={kits} />
+      <TouchControls input={input} disabled={portrait || isPaused || finished || waiting || !ready} />
       {!ready && <div className="football-overlay"><p>Chargement du stade…</p></div>}
       {waiting && ready && !finished && room && <div className="football-overlay"><div className="football-dialog space-y-3" role="dialog" aria-label="Salon en ligne">
         <h2 className="text-lg font-bold">{online.connection === "full" ? "Salon complet" : online.connection === "closed" ? "Match interrompu" : online.connection === "interrupted" ? "Connexion perdue, reconnexion…" : room.host ? "En attente de votre ami" : "Connexion au salon…"}</h2>
@@ -135,7 +154,7 @@ function Match({ kind, mode, kits, palette, audio, room, onQuit, onReplay }: { k
       </div></div>}
       {isPaused && !finished && <div className="football-overlay"><div className="football-dialog space-y-3" role="dialog" aria-label="Pause">
         <h2 className="text-xl font-bold">Pause</h2>
-        {isOnline && <p className="text-xs text-muted-foreground">En ligne, le match continue pour votre ami tant que vous êtes en pause.</p>}
+        {isOnline && <p className="text-xs text-muted-foreground">Vos commandes sont suspendues. Si vous hébergez le salon, le match est aussi suspendu.</p>}
         <Button variant="hero" className="w-full" onClick={() => togglePause(false)}><Play /> Reprendre</Button>
         <Button variant="glass" className="w-full" onClick={() => { const m = !muted; setMuted(m); audio.mute(m); }}>{muted ? <><Volume2 /> Activer le son</> : <><VolumeX /> Couper le son</>}</Button>
         {!isOnline && <Button variant="glass" className="w-full" onClick={onReplay}>Recommencer</Button>}
@@ -150,6 +169,15 @@ function Match({ kind, mode, kits, palette, audio, room, onQuit, onReplay }: { k
         {!isOnline && <Button variant="hero" className="w-full" onClick={onReplay}>Rejouer</Button>}
         <Button variant="ghost" className="w-full" onClick={onQuit}>Menu du jeu</Button>
       </div></div>}
+      {portrait && <div className="football-overlay football-orientation" role="dialog" aria-label="Tourner le téléphone">
+        <div className="flex max-w-xs flex-col items-center gap-4 text-center">
+          <Smartphone className="size-16 rotate-90 text-primary-glow" />
+          <h2 className="text-lg font-bold">Tournez votre téléphone</h2>
+          <p className="text-sm text-muted-foreground">Le match se joue à l’horizontale.</p>
+          <Button variant="hero" onClick={() => void enterLandscape(matchShell.current)}><Maximize /> Plein écran</Button>
+          <Button variant="ghost" onClick={onQuit}><ArrowLeft /> Retour</Button>
+        </div>
+      </div>}
     </div>
   </div>;
 }

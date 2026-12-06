@@ -14,7 +14,6 @@ import {
   tournamentQuery,
   tournamentTeamsQuery,
 } from "@/lib/queries";
-import { AdminTournamentPanel } from "@/components/tournament-admin";
 import type { AbsenceReportRow, MatchRow } from "@/lib/tournaments";
 import {
   PLACE_LABELS,
@@ -76,13 +75,12 @@ function TournamentPage() {
   const { data: matches } = useSuspenseQuery(tournamentMatchesQuery(tournamentId));
   const { data: t } = useSuspenseQuery(tournamentQuery(tournamentId));
   const { data: absences } = useSuspenseQuery(tournamentAbsencesQuery(tournamentId));
-  const { data: isAdmin } = useSuspenseQuery(isAdminQuery(user.id));
 
   const myTeam = teams.find((x) => x.captain_id === user.id) ?? null;
   const accepted = teams.filter((x) => x.status === "acceptee");
   const names = Object.fromEntries(teams.map((x) => [x.id, x.name]));
   const standings = computeStandings(teams, matches);
-  const podium = [...accepted].filter((x) => x.final_rank).sort((a, b) => a.final_rank! - b.final_rank!);
+  const podium = [...accepted].filter((x) => x.final_rank).sort((a, b) => (a.final_rank ?? 0) - (b.final_rank ?? 0));
   const taken = teams.filter((x) => x.status !== "refusee").length;
   const left = teamsLeft(t.max_teams, taken);
   const canJoin = registrationOpen(t, taken) && !myTeam;
@@ -116,10 +114,6 @@ function TournamentPage() {
         </div>
       </div>
 
-      {isAdmin && (
-        <AdminTournamentPanel tournament={t} teams={teams} matches={matches} absences={absences} standings={standings} />
-      )}
-
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">Prix</h2>
         <PrizeList prizes={[t.prize_first, t.prize_second, t.prize_third]} />
@@ -127,7 +121,7 @@ function TournamentPage() {
           <ul className="space-y-1.5 rounded-2xl border border-primary/40 bg-gradient-card p-3">
             {podium.map((p) => (
               <li key={p.id} className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{PLACE_LABELS[p.final_rank! - 1]}</span>
+                <span className="text-muted-foreground">{PLACE_LABELS[(p.final_rank ?? 1) - 1]}</span>
                 <span className="font-semibold">{p.name}</span>
               </li>
             ))}

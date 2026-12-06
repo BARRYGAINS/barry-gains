@@ -110,8 +110,8 @@
   --shadow-glow: 0 18px 50px -18px color-mix(in oklab, var(--primary) 70%, transparent);
   --shadow-soft: 0 10px 30px -15px oklch(0 0 0 / 70%);
   /* Football scene palette — consumed by Three.js after mount. */
-  --football-grass: #268153;
-  --football-grass-light: #32945f;
+  --football-grass: #398526;
+  --football-grass-light: #519c35;
   --football-lines: #f0f5eb;
   --football-sky: #b9d5dd;
   --football-concrete: #667778;
@@ -193,6 +193,18 @@
 .football-controls { position: absolute; inset-inline: 18px; bottom: max(22px, env(safe-area-inset-bottom)); display: flex; align-items: end; justify-content: space-between; gap: 12px; }
 .football-actions { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; }
 .football-actions button { width: 64px; height: 64px; padding: 0; border-radius: 50%; flex-direction: column; gap: 2px; font-size: 10px; touch-action: none; }
+.football-actions button[aria-label="Passe"] { background: color-mix(in srgb, var(--football-coral) 65%, transparent); }
+.football-actions button[aria-label="Tir"] { background: color-mix(in srgb, var(--primary) 70%, transparent); }
+.football-actions button[aria-label="Sprint"] { background: color-mix(in srgb, var(--football-grass) 75%, transparent); }
+.football-actions button[aria-label="Dribble"] { background: color-mix(in srgb, var(--warning) 45%, transparent); }
+.football-radar { position: absolute; width: 132px; height: 90px; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--background) 55%, transparent); border: 1px solid var(--football-net); }
+.radar-lines { fill: none; stroke: var(--football-lines); stroke-width: .5; }
+.radar-player { fill: var(--football-violet); }
+.radar-player[data-kit=coral] { fill: var(--football-coral); }
+.radar-player[data-kit=mint] { fill: var(--football-mint); }
+.radar-player[data-kit=gold] { fill: var(--football-gold); }
+.radar-ball { fill: var(--football-lines); }
+.football-orientation { background: var(--background); z-index: 10; }
 .football-score { background: color-mix(in srgb, var(--background) 92%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; text-align: center; font-variant-numeric: tabular-nums; }
 .football-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--background) 75%, transparent); padding: 20px; pointer-events: auto; }
 .football-dialog { width: min(100%, 420px); max-height: 90dvh; overflow: auto; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
@@ -211,5 +223,6 @@
   .football-actions { grid-template-columns: repeat(3, 64px); }
   .football-controls { bottom: max(10px, env(safe-area-inset-bottom)); }
   .football-score { padding: 4px 12px; }
+  .football-dialog { max-height: calc(100dvh - 24px); padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .football-shell * { scroll-behavior: auto; } }

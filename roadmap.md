@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Demande actuelle : séparer la création et la gestion des tournois dans Administration
+- [ ] Demande actuelle : matchs paysage, commandes tactiles et caméra rapprochée inspirés des captures
+- [ ] Demande actuelle : remplacer les personnages stylisés par des joueurs réalistes (modèles animés adaptés nécessaires)
+- [ ] Demande actuelle : permettre à l’administrateur de gérer plusieurs tournois lui-même, sans créer de tournoi ou de participant inventé
+
 - [x] Recharge du portefeuille : bouton « Recharger », formulaire Orange Money / MTN, enregistrement en attente
 - [x] Brancher MTN MoMo Guinée (Collection API) : demande de paiement + confirmation automatique
 - [x] Brancher Orange Money Guinée (Web Payment) : page de paiement + confirmation automatique

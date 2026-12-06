@@ -47,6 +47,7 @@ function useTournamentRefresh(tournamentId: string) {
   return () => {
     for (const key of [
       ["member-tournaments"],
+      ["admin", "tournaments"],
       ["tournament", tournamentId],
       ["tournament-teams", tournamentId],
       ["tournament-matches", tournamentId],
@@ -86,7 +87,10 @@ function TournamentFormDialog({ tournament, onClose }: { tournament?: Tournament
     onSuccess: (_data, status) => {
       toast.success(tournament ? "Tournoi modifié." : status === "inscriptions" ? "Tournoi publié." : "Brouillon enregistré.");
       if (tournament) refresh();
-      else void queryClient.invalidateQueries({ queryKey: ["member-tournaments"] });
+      else {
+        void queryClient.invalidateQueries({ queryKey: ["member-tournaments"] });
+        void queryClient.invalidateQueries({ queryKey: ["admin", "tournaments"] });
+      }
       onClose();
     },
     onError: (error: Error) => toast.error(error.message),

@@ -6,7 +6,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Users, Hourglass, Banknote, ClipboardList, PlaySquare, ShoppingBag, Trophy, Check, X, Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { isAdminQuery } from "@/lib/queries";
+import { adminTournamentsQuery, isAdminQuery } from "@/lib/queries";
+import AdminTournaments from "@/components/admin-tournaments";
 import { KIND_LABELS, formatGNF, payoutLabel } from "@/lib/wallet";
 import { Button } from "@/components/ui/button";
 import { SurveyResponseReview } from "@/components/survey-response-review";
@@ -61,6 +62,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
     await Promise.all([
       context.queryClient.ensureQueryData(overviewQuery()),
       context.queryClient.ensureQueryData(pendingQuery()),
+      context.queryClient.ensureQueryData(adminTournamentsQuery()),
     ]);
   },
   component: AdminPage,
@@ -69,7 +71,6 @@ export const Route = createFileRoute("/_authenticated/admin")({
 const MODULES = [
   { label: "Vidéos", icon: PlaySquare },
   { label: "Produits", icon: ShoppingBag },
-  { label: "Tournois", icon: Trophy },
 ];
 
 function AdminPage() {
@@ -93,6 +94,8 @@ function AdminPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Administration</h1>
+
+      <AdminTournaments />
 
       <div className="grid grid-cols-3 gap-2.5">
         <Kpi icon={Users} label="Utilisateurs" value={String(overview.users_count)} />

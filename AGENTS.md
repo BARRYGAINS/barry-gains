@@ -30,6 +30,10 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Tournament management renders only inside the existing admin page, reusing the shared tournament panel; member tournament pages never mount creation or management controls.
+- Football matches request fullscreen and best-effort landscape locking; a portrait gate suspends touch input when a mobile browser cannot lock orientation.
+- Football simulation stays in plain TypeScript/Cannon, rendering in R3F and casual networking in one cleaned-up Broadcast/Presence hook; client snapshots must never write official tournament scores.
+- Dev-only `window.__game` exposes live `state`, `input`, `connection`, and fixed-step `sim(seconds)` after entering a match; `[data-scene-ready]` marks loaded models for authenticated browser checks.
 - Money is a single `transactions` ledger; balances are computed in SQL (`get_wallet_summary`) from validated rows only — never store or compute a balance client-side.
 - Users cannot write transactions directly (no INSERT/UPDATE grants); withdrawals go through `request_withdrawal` and validation through admin-only `admin_set_transaction_status` — keeps credits tamper-proof.
 - Admin checks use `has_role` on `user_roles`; never derive privileges from profile fields or metadata.

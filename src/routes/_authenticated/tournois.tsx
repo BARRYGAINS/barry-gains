@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Gamepad2, CalendarDays, ChevronRight, Info, MapPin, Trophy, Users } from "lucide-react";
 import { isAdminQuery, memberTournamentsQuery } from "@/lib/queries";
-import { TournamentCreateButton } from "@/components/tournament-admin";
+import { Button } from "@/components/ui/button";
 import { registrationOpen, teamsLeft, type MemberTournament } from "@/lib/tournaments";
 import { formatGNF } from "@/lib/wallet";
 import { TournamentStatusBadge } from "@/components/tournament-parts";
@@ -49,15 +49,16 @@ function TournamentsPage() {
       <div className="animate-rise">
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-bold">Tournois de football</h1>
-          {isAdmin && <TournamentCreateButton />}
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
           Inscrivez votre équipe gratuitement, suivez les matchs et le classement. Les prix sont versés après validation
           du classement final.
         </p>
-        <Link to="/football" className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary text-base font-bold tracking-wide text-primary-foreground shadow-lg hover:bg-primary/90">
+        <Button asChild variant="hero" className="mt-4 h-14 w-full text-base font-bold">
+        <Link to="/football">
           <Gamepad2 className="size-5" /> JOUER AU FOOTBALL
         </Link>
+        </Button>
       </div>
 
       {tournaments.length === 0 ? (
