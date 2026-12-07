@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { FootballSimulation, neutralInput, safeInput, type Input, type MatchState } from "../sim/football";
 import { readSnapshot } from "./protocol";
 
-export type Room = { code: string; host: boolean; playerId: string };
+export type Room = { code: string; host: boolean; playerId: string; official?: { label: string } };
 export type Connection = "connecting" | "waiting" | "playing" | "interrupted" | "full" | "closed";
 
 /** One public, code-shared casual room. No account names, tokens, prizes or official scores are broadcast. */

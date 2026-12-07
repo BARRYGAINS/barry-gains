@@ -173,3 +173,42 @@ export const captainProfilesQuery = (ids: string[]) =>
       return Object.fromEntries((data ?? []).map((p) => [p.id, { full_name: p.full_name, phone: p.phone }]));
     },
   });
+
+export type MyOfficialMatch = {
+  id: string; tournamentTitle: string; round: string; scheduledAt: string | null; venue: string;
+  status: "prevu" | "joue" | "annule"; isHome: boolean; myTeam: string; opponent: string;
+  homeScore: number | null; awayScore: number | null; homeCaptain: string;
+};
+
+/** Matchs officiels des équipes acceptées dont l'utilisateur est capitaine. */
+export const myOfficialMatchesQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["my-official-matches", userId],
+    queryFn: async (): Promise<MyOfficialMatch[]> => {
+      const { data: mine, error } = await supabase.from("tournament_teams")
+        .select("id").eq("captain_id", userId).eq("status", "acceptee");
+      if (error) throw error;
+      const ids = (mine ?? []).map(t => t.id);
+      if (!ids.length) return [];
+      const list = ids.join(",");
+      const { data: matches, error: e2 } = await supabase.from("tournament_matches")
+        .select("id, round, scheduled_at, venue, status, home_team_id, away_team_id, home_score, away_score, tournaments(title)")
+        .or(`home_team_id.in.(${list}),away_team_id.in.(${list})`)
+        .order("scheduled_at", { ascending: true, nullsFirst: false });
+      if (e2) throw e2;
+      const teamIds = [...new Set((matches ?? []).flatMap(m => [m.home_team_id, m.away_team_id]))];
+      const { data: teams, error: e3 } = teamIds.length
+        ? await supabase.from("tournament_teams").select("id, name, captain_id").in("id", teamIds)
+        : { data: [], error: null };
+      if (e3) throw e3;
+      const byId = new Map((teams ?? []).map(t => [t.id, t]));
+      return (matches ?? []).map(m => {
+        const isHome = ids.includes(m.home_team_id);
+        const t = m.tournaments as { title: string } | null;
+        return { id: m.id, tournamentTitle: t?.title ?? "Tournoi", round: m.round, scheduledAt: m.scheduled_at, venue: m.venue,
+          status: m.status, isHome, myTeam: byId.get(isHome ? m.home_team_id : m.away_team_id)?.name ?? "Mon équipe",
+          opponent: byId.get(isHome ? m.away_team_id : m.home_team_id)?.name ?? "Adversaire",
+          homeScore: m.home_score, awayScore: m.away_score, homeCaptain: byId.get(m.home_team_id)?.captain_id ?? "" };
+      });
+    },
+  });

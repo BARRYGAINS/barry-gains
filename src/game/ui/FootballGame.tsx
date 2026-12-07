@@ -12,6 +12,7 @@ import { useFriendlyRoom, type Room } from "../network/useFriendlyRoom";
 import { validRoomCode } from "../network/protocol";
 import { enterLandscape, needsLandscape } from "./display";
 import MatchRadar from "./MatchRadar";
+import OfficialMatches from "./OfficialMatches";
 
 const KITS: { kit: Kit; name: string }[] = [
   { kit: "violet", name: "Barry Violet" }, { kit: "coral", name: "Conakry Rouge" },
@@ -69,6 +70,9 @@ export default function FootballGame() {
             className="h-auto flex-col items-start p-3 text-left">
             <span className="font-semibold">{m.label}</span><span className="block text-xs text-muted-foreground">{m.text}</span></Button>)}</div>
         </section>
+        <OfficialMatches onPlay={(m, uid) => { void enterLandscape(shell.current); void audio.start();
+          setRoom({ code: m.id, host: m.homeCaptain === uid, playerId: m.homeCaptain === uid ? m.id : uid, official: { label: `${m.myTeam} contre ${m.opponent}` } });
+          setKind("ligne"); setSession(n => n + 1); setScreen("salon"); }} />
         <Button asChild variant="ghost"><Link to="/tournois">Mes tournois</Link></Button>
       </>}
 
@@ -147,7 +151,8 @@ function Match({ kind, mode, kits, palette, audio, room, onQuit, onReplay }: { k
       {!ready && <div className="football-overlay"><p>Chargement du stade…</p></div>}
       {waiting && ready && !finished && room && <div className="football-overlay"><div className="football-dialog space-y-3" role="dialog" aria-label="Salon en ligne">
         <h2 className="text-lg font-bold">{online.connection === "full" ? "Salon complet" : online.connection === "closed" ? "Match interrompu" : online.connection === "interrupted" ? "Connexion perdue, reconnexion…" : room.host ? "En attente de votre ami" : "Connexion au salon…"}</h2>
-        {room.host && online.connection !== "closed" && <><p className="text-sm text-muted-foreground">Envoyez ce code à votre ami. Il ouvre « Jouer au football » → « Contre un ami en ligne » → Rejoindre.</p>
+        {room.official && online.connection !== "closed" && <p className="text-sm text-muted-foreground">Match de tournoi · {room.official.label}. En attente de votre adversaire : il doit cliquer sur « Participer au match » depuis son téléphone.</p>}
+        {room.host && !room.official && online.connection !== "closed" && <><p className="text-sm text-muted-foreground">Envoyez ce code à votre ami. Il ouvre « Jouer au football » → « Contre un ami en ligne » → Rejoindre.</p>
           <code className="block break-all rounded bg-muted p-2 text-xs" data-testid="room-code">{room.code}</code>
           <Button variant="glass" className="w-full" onClick={() => void navigator.clipboard?.writeText(room.code)}><Copy /> Copier le code</Button></>}
         <Button variant="ghost" className="w-full" onClick={onQuit}>Quitter</Button>
@@ -165,7 +170,7 @@ function Match({ kind, mode, kits, palette, audio, room, onQuit, onReplay }: { k
         <h2 className="text-3xl font-black">{mine > theirs ? "Victoire !" : mine < theirs ? "Défaite" : "Match nul"}</h2>
         <p className="text-2xl font-bold">{kitName(kits[0])} {hud.score[0]} - {hud.score[1]} {kitName(kits[1])}</p>
         <p className="text-xs text-muted-foreground">Passes {hud.passes} · Tirs {hud.shots} · Tacles {hud.tackles} · Arrêts {hud.saves}</p>
-        <p className="text-xs text-muted-foreground">Match amical : aucun gain et aucun effet sur les tournois.</p>
+        <p className="text-xs text-muted-foreground">{room?.official ? "Match de tournoi : l’administrateur vérifie puis enregistre ce score dans le calendrier et le classement." : "Match amical : aucun gain et aucun effet sur les tournois."}</p>
         {!isOnline && <Button variant="hero" className="w-full" onClick={onReplay}>Rejouer</Button>}
         <Button variant="ghost" className="w-full" onClick={onQuit}>Menu du jeu</Button>
       </div></div>}
