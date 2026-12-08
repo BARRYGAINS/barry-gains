@@ -9,52 +9,65 @@ export type Player = {
   vx: number; vz: number; heading: number; stamina: number; cooldown: number;
   animation: number; protection: number;
 };
+export type GameEvent = "kick" | "goal" | "save" | "whistle" | "corner" | "throw" | "goalkick" | "kickoff";
 export type MatchState = {
   mode: Mode; players: Player[]; selected: [number, number];
   ball: { x: number; z: number; height: number; vx: number; vz: number; vy: number };
-  owner: number | null; lastKicker: number | null; pickupDelay: number;
+  owner: number | null; lastKicker: number | null; lastTouch: Side; pickupDelay: number;
   score: [number, number]; elapsed: number; duration: number;
   phase: "playing" | "goal" | "finished"; restart: number; kickoff: Side;
   passes: number; tackles: number; saves: number; shots: number; goals: number;
-  event: number; lastEvent: "kick" | "goal" | "save" | "whistle" | null;
+  event: number; lastEvent: GameEvent | null;
 };
+/** Eleven a side: index 0 is the keeper, index 1 the striker who takes kick-off. */
+export const TEAM_SIZE = 11;
 export const FIELD = { length: 64, width: 42, goalWidth: 9, goalHeight: 2.8 };
-export const FEEL = { run: 5.8, sprint: 9, shot: 25, pass: 15, tackleRange: 2.3, matchSeconds: 180 };
+export const FEEL = { run: 5.8, sprint: 9, shot: 25, pass: 15, tackleRange: 2.3, matchSeconds: 180, keeperDive: 2.4 };
+/** 4-4-2 for the side attacking +x; the other side is mirrored. */
+export const FORMATION: [number, number][] = [
+  [-29, 0], [-1, 0], [-4, -6], [-11, -14], [-12, -5], [-12, 5], [-11, 14], [-20, -13], [-22, -5], [-22, 5], [-20, 13],
+];
+export const striker = (side: Side) => side * TEAM_SIZE + 1;
+export const keeperId = (side: Side) => side * TEAM_SIZE;
 export const neutralInput = (): Input => ({ x: 0, z: 0, sprint: false, action: null });
 export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 const distance = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 const attackDirection = (side: Side) => side === 0 ? 1 : -1;
-const emit = (s: MatchState, e: MatchState["lastEvent"]) => { s.event++; s.lastEvent = e; };
+const emit = (s: MatchState, e: GameEvent) => { s.event++; s.lastEvent = e; };
+const slot = (p: Player) => p.id % TEAM_SIZE;
 
 export function createMatch(mode: Mode = "amical"): MatchState {
   const players: Player[] = [];
-  const positions = [[-29, 0], [-1, 0], [-17, -10], [-17, 10], [-9, 6]];
   for (const side of [0, 1] as const) {
-    positions.forEach((pos, index) => {
-      players.push({ id: players.length, side, keeper: index === 0,
-        x: (pos[0] ?? 0) * attackDirection(side), z: (pos[1] ?? 0) * attackDirection(side),
+    FORMATION.forEach((pos, index) => {
+      // Training drills keep only the keepers and strikers so the exercise stays readable.
+      if (mode !== "amical" && index > 1) return;
+      players.push({ id: side * TEAM_SIZE + index, side, keeper: index === 0,
+        x: pos[0] * attackDirection(side), z: pos[1] * attackDirection(side),
         vx: 0, vz: 0, heading: side === 0 ? Math.PI / 2 : -Math.PI / 2,
         stamina: 100, cooldown: 0, animation: 0, protection: 0 });
     });
   }
-  const s: MatchState = { mode, players, selected: [1, 6], ball: { x: 0, z: 0, height: .35, vx: 0, vz: 0, vy: 0 },
-    owner: 1, lastKicker: null, pickupDelay: 0, score: [0, 0], elapsed: 0, duration: FEEL.matchSeconds,
-    phase: "playing", restart: 0, kickoff: 0, passes: 0, tackles: 0, saves: 0, shots: 0, goals: 0, event: 0, lastEvent: null };
+  const s: MatchState = { mode, players, selected: [striker(0), striker(1)], ball: { x: 0, z: 0, height: .35, vx: 0, vz: 0, vy: 0 },
+    owner: striker(0), lastKicker: null, lastTouch: 0, pickupDelay: 0, score: [0, 0], elapsed: 0, duration: FEEL.matchSeconds,
+    phase: "playing", restart: 0, kickoff: 0, passes: 0, tackles: 0, saves: 0, shots: 0, goals: 0, event: 0, lastEvent: mode === "amical" ? "kickoff" : null };
   resetDrill(s);
   return s;
 }
 
+const byId = (s: MatchState, id: number | null) => id === null ? undefined : s.players.find(p => p.id === id);
+
 export function resetDrill(s: MatchState) {
   if (s.mode === "amical") return;
   s.phase = "playing"; s.restart = 0; s.pickupDelay = 0;
-  const attacker = s.players[1]; const opponent = s.players[6];
+  const attacker = byId(s, striker(0)); const opponent = byId(s, striker(1));
   if (!attacker || !opponent) return;
   if (s.mode === "attaque") {
-    attacker.x = 18; attacker.z = 0; s.owner = 1; s.selected[0] = 1;
+    attacker.x = 18; attacker.z = 0; s.owner = attacker.id; s.selected[0] = attacker.id;
   } else {
     opponent.x = -16; opponent.z = s.mode === "gardien" ? 0 : 7;
-    attacker.x = -21; attacker.z = 3; s.owner = 6;
-    s.selected[0] = s.mode === "gardien" ? 0 : 1;
+    attacker.x = -21; attacker.z = 3; s.owner = opponent.id;
+    s.selected[0] = s.mode === "gardien" ? keeperId(0) : attacker.id;
   }
   s.ball.vx = 0; s.ball.vz = 0; s.ball.vy = 0;
 }
@@ -72,7 +85,7 @@ export function finishMatch(s: MatchState) {
 }
 
 export function controlledPlayer(s: MatchState, side: Side): Player | undefined {
-  return s.players.find(p => p.id === s.selected[side]);
+  return byId(s, s.selected[side]);
 }
 
 export function movePlayer(p: Player, input: Input, dt: number) {
@@ -87,6 +100,25 @@ export function movePlayer(p: Player, input: Input, dt: number) {
   if (Math.hypot(p.vx, p.vz) > .2) p.heading = Math.atan2(p.vx, p.vz);
 }
 
+/** Ball out of play: throw-in, corner or goal kick for the team that did not touch it last. */
+export function restartOut(s: MatchState) {
+  const b = s.ball; const receiving: Side = s.lastTouch === 0 ? 1 : 0;
+  let kind: GameEvent = "throw"; let x = clamp(b.x, -31, 31); let z = clamp(b.z, -20.6, 20.6);
+  if (Math.abs(b.x) > 32) {
+    const defending: Side = b.x > 0 ? 1 : 0; // side whose goal is at this end
+    if (receiving === defending) { kind = "goalkick"; x = Math.sign(b.x) * 27; z = 0; }
+    else { kind = "corner"; x = Math.sign(b.x) * 31.6; z = Math.sign(b.z || 1) * 20.6; }
+  }
+  const taker = s.players.filter(p => p.side === receiving && (kind === "goalkick" ? p.keeper : !p.keeper))
+    .sort((a, c) => distance(a, { x, z }) - distance(c, { x, z }))[0];
+  if (!taker) return;
+  taker.x = clamp(x, -31.4, 31.4); taker.z = clamp(z, -20.4, 20.4); taker.protection = 1.2; taker.cooldown = .3;
+  taker.heading = kind === "throw" ? (z > 0 ? Math.PI : 0) : Math.atan2(-x, -z * .3);
+  s.owner = taker.id; if (!taker.keeper) s.selected[receiving] = taker.id;
+  b.x = x; b.z = z; b.vx = 0; b.vz = 0; b.vy = 0; b.height = .35;
+  emit(s, kind);
+}
+
 export function applyAction(s: MatchState, side: Side, input: Input) {
   const p = controlledPlayer(s, side);
   if (!p || !input.action || s.phase !== "playing") return;
@@ -99,9 +131,9 @@ export function applyAction(s: MatchState, side: Side, input: Input) {
   if (p.cooldown > 0) return;
   if (input.action === "tackle") {
     p.cooldown = .8; p.animation = .5;
-    const carrier = s.players.find(q => q.id === s.owner);
+    const carrier = byId(s, s.owner);
     if (carrier && carrier.side !== side && carrier.protection <= 0 && distance(p, carrier) <= FEEL.tackleRange) {
-      s.owner = p.id; s.selected[side] = p.id; s.tackles += side === 0 ? 1 : 0; emit(s, "kick");
+      s.owner = p.id; s.selected[side] = p.id; s.lastTouch = side; s.tackles += side === 0 ? 1 : 0; emit(s, "kick");
     }
     return;
   }
@@ -125,13 +157,15 @@ export function applyAction(s: MatchState, side: Side, input: Input) {
       return cost(a) - cost(b);
     });
     const teammate = candidates[0]; if (!teammate) return;
-    target = teammate; s.selected[side] = teammate.id; speed = FEEL.pass; lift = .5;
+    target = teammate; if (!teammate.keeper) s.selected[side] = teammate.id;
+    const far = distance(p, teammate);
+    speed = clamp(FEEL.pass + (far - 12) * .25, 11, 21); lift = far > 18 ? 4 : .5;
     if (side === 0) s.passes++;
   } else if (side === 0) s.shots++;
   const dx = target.x - p.x; const dz = target.z - p.z; const len = Math.max(.1, Math.hypot(dx, dz));
   s.ball.x = p.x + dx / len * 1.1; s.ball.z = p.z + dz / len * 1.1; s.ball.height = .4;
   s.ball.vx = dx / len * speed; s.ball.vz = dz / len * speed; s.ball.vy = lift;
-  s.owner = null; s.lastKicker = p.id; s.pickupDelay = .3;
+  s.owner = null; s.lastKicker = p.id; s.lastTouch = side; s.pickupDelay = .3;
   p.heading = Math.atan2(dx, dz); p.cooldown = .5; p.animation = .4; emit(s, "kick");
 }
 
@@ -163,7 +197,8 @@ export class FootballSimulation {
       if (s.restart <= 0) {
         const fresh = createMatch(s.mode);
         s.players = fresh.players; s.selected = fresh.selected; s.ball = fresh.ball;
-        s.owner = s.kickoff === 0 ? 1 : 6; s.phase = "playing"; resetDrill(s);
+        s.owner = striker(s.kickoff); s.selected[s.kickoff] = striker(s.kickoff); s.lastTouch = s.kickoff;
+        s.phase = "playing"; resetDrill(s); if (s.mode === "amical") emit(s, "kickoff");
       }
       return;
     }
@@ -173,44 +208,64 @@ export class FootballSimulation {
     }
     if (s.mode !== "gardien") {
       for (const side of [0, 1] as const) {
-        if (s.owner !== null) {
-          const owner = s.players.find(p => p.id === s.owner);
-          if (owner?.side === side && !owner.keeper) s.selected[side] = owner.id;
-        }
+        const owner = byId(s, s.owner);
+        if (owner?.side === side && !owner.keeper) s.selected[side] = owner.id;
       }
     }
     applyAction(s, 0, home); if (away) applyAction(s, 1, away);
-    const carrier = s.players.find(p => p.id === s.owner);
+    const carrier = byId(s, s.owner);
+    // One supporting chaser per side goes for a loose ball or presses the opposing carrier.
+    const chaser: [number | null, number | null] = [null, null];
+    for (const side of [0, 1] as const) {
+      if (carrier?.side === side) continue;
+      const c = s.players.filter(p => p.side === side && !p.keeper && p.id !== s.selected[side])
+        .sort((a, b) => distance(a, s.ball) - distance(b, s.ball))[0];
+      if (c && distance(c, s.ball) < (carrier ? 9 : 14)) chaser[side] = c.id;
+    }
     for (const p of s.players) {
       if (p.id === s.selected[0]) { movePlayer(p, home, dt); continue; }
       if (away && p.id === s.selected[1]) { movePlayer(p, away, dt); continue; }
       const direction = attackDirection(p.side);
-      let tx = p.x; let tz = p.z;
-      if (p.keeper) { tx = -29 * direction; tz = clamp(s.ball.z * .6, -3.3, 3.3); }
-      else if (p.id === s.selected[1] && !away) {
+      let tx = p.x; let tz = p.z; let urgency = .8; let sprint = false;
+      if (p.keeper) {
+        const goalX = -32 * direction; const b = s.ball;
+        tx = -29 * direction; tz = clamp(b.z * .6, -3.3, 3.3);
+        if (s.owner === null && b.vx * direction < -4) {
+          const t = (goalX - b.x) / b.vx;
+          if (t > 0 && t < 1.6) {
+            tz = clamp(b.z + b.vz * t, -4.4, 4.4); urgency = 1; sprint = true;
+            if (Math.abs(tz - p.z) > 1.1 && p.animation <= 0 && t < .9) p.animation = .7; // dive
+          }
+        }
+      } else if (p.id === s.selected[1] && !away) {
         if (s.owner === p.id) {
           tx = -32; tz = p.z * .8;
+          const pressed = s.players.some(q => q.side === 0 && distance(q, p) < 2.6);
           if (p.x < -15 && p.cooldown <= 0) applyAction(s, 1, { ...neutralInput(), action: "shoot" });
-        } else { tx = s.ball.x; tz = s.ball.z; }
+          else if (pressed && p.cooldown <= 0 && p.protection <= 0) applyAction(s, 1, { ...neutralInput(), action: "pass" });
+        } else { tx = s.ball.x; tz = s.ball.z; urgency = 1; }
         if (carrier && carrier.side !== p.side && distance(p, carrier) < 2.1 && p.cooldown <= 0) {
           applyAction(s, 1, { ...neutralInput(), action: "tackle" });
         }
+      } else if (p.id === chaser[p.side]) {
+        tx = s.ball.x; tz = s.ball.z; urgency = 1;
       } else {
-        const slot = p.id % 5;
-        tx = clamp((slot === 4 ? -6 : -15) * direction + s.ball.x * .4, -26, 26);
-        tz = (slot === 2 ? -9 : slot === 3 ? 9 : 4) + s.ball.z * .25;
-        if (!carrier && distance(p, s.ball) < 7) { tx = s.ball.x; tz = s.ball.z; }
+        const home = FORMATION[slot(p)] ?? [0, 0];
+        const attacking = carrier?.side === p.side ? 5 : 0;
+        tx = clamp(home[0] * direction + s.ball.x * .45 + attacking * direction, -28, 28);
+        tz = clamp(home[1] * direction * .9 + s.ball.z * .3, -20, 20);
       }
       const dx = tx - p.x; const dz = tz - p.z; const len = Math.hypot(dx, dz);
-      movePlayer(p, { x: len > .3 ? dx / Math.max(1, len) * .8 : 0,
-        z: len > .3 ? dz / Math.max(1, len) * .8 : 0, sprint: false, action: null }, dt);
+      movePlayer(p, { x: len > .3 ? dx / Math.max(1, len) * urgency : 0,
+        z: len > .3 ? dz / Math.max(1, len) * urgency : 0, sprint, action: null }, dt);
+      if (p.keeper) p.x = direction > 0 ? clamp(p.x, -31.4, -24) : clamp(p.x, 24, 31.4);
     }
     if (s.owner !== null) {
-      const p = s.players.find(q => q.id === s.owner);
+      const p = byId(s, s.owner);
       if (p) {
         s.ball.x = p.x + Math.sin(p.heading) * .8; s.ball.z = p.z + Math.cos(p.heading) * .8;
         s.ball.height = .35; s.ball.vx = 0; s.ball.vz = 0; s.ball.vy = 0;
-        if (p.keeper && p.id !== s.selected[0] && p.cooldown === 0) {
+        if (p.keeper && p.id !== s.selected[0] && p.cooldown === 0 && p.protection <= .6) {
           const old = s.selected[p.side]; s.selected[p.side] = p.id;
           applyAction(s, p.side, { ...neutralInput(), action: "pass" });
           s.selected[p.side] = old;
@@ -224,17 +279,20 @@ export class FootballSimulation {
       if (Math.abs(b.x) > 32 && Math.abs(b.z) < FIELD.goalWidth / 2 && b.height < FIELD.goalHeight) {
         recordGoal(s, b.x > 0 ? 0 : 1); return;
       }
-      if (Math.abs(b.x) > 32) { b.x = clamp(b.x, -32, 32); b.vx *= -.5; }
-      if (Math.abs(b.z) > 21) { b.z = clamp(b.z, -21, 21); b.vz *= -.5; }
+      if (Math.abs(b.x) > 32 || Math.abs(b.z) > 21) {
+        if (s.mode === "amical") { restartOut(s); return; }
+        if (Math.abs(b.x) > 32) { b.x = clamp(b.x, -32, 32); b.vx *= -.5; }
+        if (Math.abs(b.z) > 21) { b.z = clamp(b.z, -21, 21); b.vz *= -.5; }
+      }
       const nearest = [...s.players].sort((a, c) => distance(a, b) - distance(c, b)).find(p =>
         !(p.id === s.lastKicker && s.pickupDelay > 0) &&
-        distance(p, b) < (p.keeper ? 1.7 : .9) && b.height < (p.keeper ? 2.7 : .9));
+        distance(p, b) < (p.keeper ? (p.animation > 0 ? FEEL.keeperDive : 1.7) : .9) && b.height < (p.keeper ? 2.7 : .9));
       if (nearest) {
-        s.owner = nearest.id;
-        if (nearest.keeper) { if (nearest.side === 0) s.saves++; emit(s, "save"); }
+        s.owner = nearest.id; s.lastTouch = nearest.side;
+        if (nearest.keeper) { if (nearest.side === 0) s.saves++; nearest.protection = 1; emit(s, "save"); }
         if (!nearest.keeper || s.mode === "gardien") s.selected[nearest.side] = nearest.id;
       }
-      if (s.mode !== "amical" && s.owner === 0 && s.mode === "gardien") {
+      if (s.mode === "gardien" && s.owner === keeperId(0)) {
         s.restart += dt; if (s.restart > 1.5) resetDrill(s);
       }
     }
