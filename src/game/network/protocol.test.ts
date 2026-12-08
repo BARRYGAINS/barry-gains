@@ -7,7 +7,7 @@ it("un résultat amical ne réclame aucun prix et n’est jamais officiel", () =
   expect(friendlyResult(s)).toEqual({ scope: "amical", score: [2, 1], official: false, rewardGnf: 0 });
 });
 it("filtre les données réseau invalides", () => {
-  expect(readSnapshot(createMatch())?.players).toHaveLength(10);
+  expect(readSnapshot(createMatch())?.players).toHaveLength(22);
   expect(readSnapshot({ ...createMatch(), score: [10000, 0] })).toBeNull();
 });
 it("exige un code de salon aléatoire complet", () => {

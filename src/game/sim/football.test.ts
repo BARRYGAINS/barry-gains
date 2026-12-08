@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { applyAction, createMatch, FEEL, finishMatch, FootballSimulation, movePlayer, neutralInput, recordGoal, safeInput } from "./football";
 
 describe("Football jouable", () => {
-  it("aligne deux équipes de cinq avec un gardien chacune", () => {
-    const s = createMatch(); expect(s.players).toHaveLength(10);
+  it("aligne deux équipes de onze avec un gardien chacune", () => {
+    const s = createMatch(); expect(s.players).toHaveLength(22);
     expect(s.players.filter(p => p.side === 0 && p.keeper)).toHaveLength(1);
     expect(s.players.filter(p => p.side === 1 && p.keeper)).toHaveLength(1);
   });
@@ -32,8 +32,8 @@ describe("Football jouable", () => {
     expect(s.players[1]?.stamina).toBe(85); expect(s.players[1]?.protection).toBe(.85); expect(s.owner).toBe(1);
   });
   it("le tacle à portée récupère le ballon", () => {
-    const s = createMatch(); const p = s.players[6]; if (!p) throw new Error("Joueur absent");
-    p.x = -1; p.z = 1; s.owner = 6;
+    const s = createMatch(); const p = s.players.find(q => q.id === 12); if (!p) throw new Error("Joueur absent");
+    p.x = -1; p.z = 1; s.owner = 12;
     applyAction(s, 0, { ...neutralInput(), action: "tackle" }); expect(s.owner).toBe(1); expect(s.tackles).toBe(1);
   });
   it("un but n’est compté qu’une fois avant la remise en jeu", () => {

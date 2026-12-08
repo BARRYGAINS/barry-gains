@@ -171,7 +171,7 @@ function WorldScene(props: SceneProps) {
     if (selected && !paused.current && !preview) audio.step(Math.hypot(selected.vx, selected.vz) > .5);
     hudClock.current += rawDt;
     if (hudClock.current > .15) { hudClock.current = 0; onHud(s); }
-    if (!ready.current && avatars.size === 10) { ready.current = true; onReady(); }
+    if (!ready.current && avatars.size === s.players.length) { ready.current = true; onReady(); }
   });
   return <>
     <color attach="background" args={[palette.sky]} />
